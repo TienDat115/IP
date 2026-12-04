@@ -315,7 +315,18 @@ function displayWatchHistory() {
             const actualIndex = startIndex + index;
             const sourceKey = item.source || currentSourceKey;
             const sourceLabel = SOURCES[sourceKey]?.name || sourceKey;
-            html += '<a href="movie-detail.html?slug=' + encodeURIComponent(item.movieSlug) + '" class="film-card bg-gray-800 rounded-lg overflow-hidden cursor-pointer relative" onclick="handleMovieCardClick(event, \'' + item.movieSlug + '\', \'' + (item.source || '') + '\')">';
+
+            // Build a link that keeps the exact source/server/episode that was watched
+            const detailParams = new URLSearchParams();
+            detailParams.set('slug', item.movieSlug);
+            if (item.episodeSlug) detailParams.set('episode', item.episodeSlug);
+            if (item.serverIndex !== undefined && item.serverIndex !== null) {
+                detailParams.set('server', String(item.serverIndex));
+            }
+            if (item.source) detailParams.set('source', item.source);
+            const detailUrl = 'movie-detail.html?' + detailParams.toString();
+
+            html += '<a href="' + detailUrl + '" class="film-card bg-gray-800 rounded-lg overflow-hidden cursor-pointer relative" onclick="handleMovieCardClick(event, \'' + item.movieSlug + '\', \'' + (item.source || '') + '\')">';
             html += '<div class="absolute top-2 right-2 z-10">';
             html += '<button onclick="event.preventDefault(); event.stopPropagation(); removeFromWatchHistory(' + actualIndex + ')" class="bg-red-600 hover:bg-red-700 p-2 rounded-full transition">';
             html += '<i class="fas fa-trash text-white text-xs"></i>';

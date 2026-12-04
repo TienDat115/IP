@@ -429,100 +429,112 @@ function updatePageMeta() {
 // Auto-play episode from URL or latest watched from history
 function autoPlayLatestEpisode() {
     if (!currentMovie || !currentMovie.episodes) return;
-    
-    // First, check if episode parameter is in URL
+
+    // First, check if episode/server parameters are in URL
     const urlParams = new URLSearchParams(window.location.search);
     const episodeSlug = urlParams.get('episode');
-    const serverIndex = parseInt(urlParams.get('server')) || 0;
-    
+    const hasServerParam = urlParams.has('server');
+    let serverIndex = hasServerParam ? parseInt(urlParams.get('server'), 10) : 0;
+    if (isNaN(serverIndex) || serverIndex < 0 || serverIndex >= currentMovie.episodes.length) {
+        serverIndex = 0;
+    }
+
     if (episodeSlug) {
-        // Set server selection if specified
-        if (serverIndex >= 0 && serverIndex < currentMovie.episodes.length) {
-            selectServer(serverIndex);
-        }
-        
-        // Find and play the episode
+        // Play the exact episode/server from the URL
         playEpisodeFromHistory(episodeSlug, serverIndex);
         return;
     }
-    
+
     // If no URL parameter, use history logic
     const movieHistory = watchHistory.filter(item => item.movieSlug === currentMovie.slug);
-    
+
     if (movieHistory.length > 0) {
         // Get latest watched episode
         const latestEpisode = movieHistory[0]; // Most recent is at index 0
-        let targetEpisodeSlug = null;
-        let targetServerIndex = 0;
-        let hasSourceHistory = false;
 
-        // Prefer synced episode number across all sources
-        if (latestEpisode.episodeNumber != null) {
+        // Resolve the server to resume: explicit ?server= wins, then the server saved for the current source
+        let targetServerIndex = hasServerParam ? serverIndex : null;
+
+        if (targetServerIndex === null) {
+            const perSourceServerIndex = {
+                nguonc: latestEpisode.serverIndex_nguonc,
+                ophim: latestEpisode.serverIndex_ophim,
+                kkphim: latestEpisode.serverIndex_kkphim,
+                vsmov: latestEpisode.serverIndex_vsmov
+            };
+            const sourceServerIndex = typeof currentSourceKey !== 'undefined'
+                ? perSourceServerIndex[currentSourceKey]
+                : undefined;
+
+            if (sourceServerIndex !== undefined && sourceServerIndex !== null) {
+                targetServerIndex = sourceServerIndex;
+            } else if (latestEpisode.serverIndex !== undefined && latestEpisode.serverIndex !== null) {
+                targetServerIndex = latestEpisode.serverIndex;
+            } else {
+                targetServerIndex = 0;
+            }
+        }
+
+        if (targetServerIndex < 0 || targetServerIndex >= currentMovie.episodes.length) {
+            targetServerIndex = 0;
+        }
+
+        // Find the episode on the saved server (exact slug first, then synced episode number)
+        const sourceEpisodeSlug = typeof currentSourceKey !== 'undefined'
+            ? {
+                nguonc: latestEpisode.episodeSlug_nguonc,
+                ophim: latestEpisode.episodeSlug_ophim,
+                kkphim: latestEpisode.episodeSlug_kkphim,
+                vsmov: latestEpisode.episodeSlug_vsmov
+            }[currentSourceKey]
+            : undefined;
+        const episodeCandidates = [sourceEpisodeSlug, latestEpisode.episodeSlug].filter(Boolean);
+        const targetServer = currentMovie.episodes[targetServerIndex];
+        const targetItems = targetServer ? (targetServer.items || targetServer.server_data || []) : [];
+
+        let targetEpisodeSlug = null;
+        for (const slug of episodeCandidates) {
+            if (targetItems.some(ep => ep.slug === slug)) {
+                targetEpisodeSlug = slug;
+                break;
+            }
+        }
+
+        if (!targetEpisodeSlug && latestEpisode.episodeNumber != null) {
+            const byNumber = targetItems.find(ep => extractEpisodeNumber(ep.name) === latestEpisode.episodeNumber);
+            if (byNumber) targetEpisodeSlug = byNumber.slug;
+        }
+
+        // Last resort for old entries without server info: search all servers by episode number
+        if (!targetEpisodeSlug && latestEpisode.episodeNumber != null && !hasServerParam && latestEpisode.serverIndex === undefined) {
             const found = findEpisodeByNumber(latestEpisode.episodeNumber);
             if (found) {
                 targetEpisodeSlug = found.slug;
                 targetServerIndex = found.serverIndex;
-                hasSourceHistory = true;
             }
         }
 
-        // Legacy per-source fallback (for old history entries without episodeNumber)
-        if (!hasSourceHistory && typeof currentSourceKey !== 'undefined') {
-            if (currentSourceKey === 'nguonc') {
-                if (latestEpisode.episodeSlug_nguonc) {
-                    targetEpisodeSlug = latestEpisode.episodeSlug_nguonc;
-                    targetServerIndex = latestEpisode.serverIndex_nguonc !== undefined ? latestEpisode.serverIndex_nguonc : 0;
-                    hasSourceHistory = true;
-                } else if (latestEpisode.episodeSlug) {
-                    // Fallback to old history entry
-                    targetEpisodeSlug = latestEpisode.episodeSlug;
-                    targetServerIndex = latestEpisode.serverIndex || 0;
-                    hasSourceHistory = true;
-                }
-            } else if (currentSourceKey === 'ophim') {
-                if (latestEpisode.episodeSlug_ophim) {
-                    targetEpisodeSlug = latestEpisode.episodeSlug_ophim;
-                    targetServerIndex = latestEpisode.serverIndex_ophim !== undefined ? latestEpisode.serverIndex_ophim : 0;
-                    hasSourceHistory = true;
-                }
-            } else if (currentSourceKey === 'kkphim') {
-                if (latestEpisode.episodeSlug_kkphim) {
-                    targetEpisodeSlug = latestEpisode.episodeSlug_kkphim;
-                    targetServerIndex = latestEpisode.serverIndex_kkphim !== undefined ? latestEpisode.serverIndex_kkphim : 0;
-                    hasSourceHistory = true;
-                }
-            } else if (currentSourceKey === 'vsmov') {
-                if (latestEpisode.episodeSlug_vsmov) {
-                    targetEpisodeSlug = latestEpisode.episodeSlug_vsmov;
-                    targetServerIndex = latestEpisode.serverIndex_vsmov !== undefined ? latestEpisode.serverIndex_vsmov : 0;
-                    hasSourceHistory = true;
-                }
-            }
-            // Generic fallback for old history without per-source fields
-            if (!hasSourceHistory && latestEpisode.episodeSlug) {
-                targetEpisodeSlug = latestEpisode.episodeSlug;
-                targetServerIndex = latestEpisode.serverIndex || 0;
-                hasSourceHistory = true;
-            }
-        }
-        
-        if (hasSourceHistory && targetEpisodeSlug) {
+        if (targetEpisodeSlug) {
             // Restore server selection and play episode using playEpisodeFromHistory function
             playEpisodeFromHistory(targetEpisodeSlug, targetServerIndex, true);
         } else {
-            // If no history for this specific source, play first episode
-            playDefaultFirstEpisode();
+            // If no history episode on this server, play the first episode of the selected server
+            selectServer(targetServerIndex);
+            playDefaultFirstEpisode(targetServerIndex);
         }
     } else {
-        // If no history or episode not found, play first episode
-        playDefaultFirstEpisode();
+        // If no history, play first episode (respecting an explicit server if present)
+        if (hasServerParam) {
+            selectServer(serverIndex);
+        }
+        playDefaultFirstEpisode(serverIndex);
     }
 }
 
 // Function to play default first episode
-function playDefaultFirstEpisode() {
+function playDefaultFirstEpisode(serverIndex = 0) {
     if (currentMovie.episodes.length > 0) {
-        const server = currentMovie.episodes[0];
+        const server = currentMovie.episodes[serverIndex] || currentMovie.episodes[0];
         const items = server.items || server.server_data || [];
         if (items.length > 0) {
             const firstEpisode = items[0];

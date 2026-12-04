@@ -10,7 +10,17 @@ const appConfigPromise = fetch('js/api-sources.json?t=' + Date.now())
     .then(res => res.json())
     .then(data => {
         SOURCES = data.SOURCES || data; // handle both structures just in case
-        const isEnabled = (key) => SOURCES[key] && !SOURCES[key].disabled;
+        const isEnabled = (key) => Object.prototype.hasOwnProperty.call(SOURCES, key) && SOURCES[key] && !SOURCES[key].disabled;
+        // Allow ?source=... to select the source (e.g. opening an old/history link in a new tab)
+        const urlSource = new URLSearchParams(window.location.search).get('source');
+        if (urlSource && isEnabled(urlSource)) {
+            currentSourceKey = urlSource;
+            localStorage.setItem('movieSource', currentSourceKey);
+            // Remove the param so a later manual source switch isn't overridden by a stale URL
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete('source');
+            window.history.replaceState({}, '', cleanUrl.toString());
+        }
         if (!isEnabled(currentSourceKey)) {
             const firstEnabled = Object.keys(SOURCES).find(isEnabled);
             currentSourceKey = firstEnabled || 'nguonc';

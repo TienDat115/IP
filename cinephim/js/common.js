@@ -589,7 +589,9 @@ function updateLoginButton() {
 }
 
 // Show movie detail - redirect to detail page
-function showMovieDetail(slug, savedSource) {
+function showMovieDetail(slug, savedSource, targetUrl) {
+    // Keep the full destination (episode/server/source params) when provided
+    const destination = targetUrl || `movie-detail.html?slug=${encodeURIComponent(slug)}`;
     if (savedSource && savedSource !== currentSourceKey && SOURCES[savedSource]) {
         const savedName = SOURCES[savedSource]?.name || savedSource;
         Swal.fire({
@@ -604,12 +606,12 @@ function showMovieDetail(slug, savedSource) {
         }).then((result) => {
             if (result.isConfirmed) {
                 localStorage.setItem('movieSource', savedSource);
-                window.location.href = `movie-detail.html?slug=${slug}`;
+                window.location.href = destination;
             }
         });
         return;
     }
-    window.location.href = `movie-detail.html?slug=${slug}`;
+    window.location.href = destination;
 }
 
 // Resolve OPhim relative image paths robustly
@@ -1219,7 +1221,9 @@ function hidePageNoResults() {
 function handleMovieCardClick(event, slug, savedSource) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
-    showMovieDetail(slug, savedSource);
+    // Preserve the full href (episode/server/source params) when the card provides it
+    const targetUrl = event.currentTarget ? event.currentTarget.getAttribute('href') : null;
+    showMovieDetail(slug, savedSource, targetUrl);
 }
 
 function getMovieCardHTML(movie) {
