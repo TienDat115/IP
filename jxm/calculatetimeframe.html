@@ -2,156 +2,1111 @@
 <html lang="vi">
 	<head>
 		<meta charset="UTF-8" />
-		<link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2088/2088617.png" />
+		<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23b3341f' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23b3341f'/%3E%3C/svg%3E" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Server Create Time</title>
-		<!-- Bootstrap 5 CSS -->
-		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-		<!-- Bootstrap Icons -->
+		<meta name="description" content="Tính thời điểm tạo server Võ Lâm từ ngày mở cấp, cấp tối đa và số ngày đã mở cấp." />
+		<title>Tính ngày mở cấp</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
 		<style>
 			:root {
-				--primary-color: #4361ee;
-				--secondary-color: #3f37c9;
-				--accent-color: #4cc9f0;
+				--paper: #f3efe6;
+				--surface: #fbf9f3;
+				--field: #fffdf8;
+				--ink: #1f1c17;
+				--ink-2: #5c554a;
+				--ink-3: #6f6859;
+				--line: rgba(31, 28, 23, 0.12);
+				--line-2: rgba(31, 28, 23, 0.22);
+				--accent: #b3341f;
+				--accent-deep: #8c2415;
+				--accent-tint: rgba(179, 52, 31, 0.07);
+				--focus: rgba(179, 52, 31, 0.18);
+				--r-sm: 8px;
+				--r-lg: 14px;
+				--ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+				--font-ui: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+				--font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+			}
+
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
 			}
 
 			body {
-				background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-				min-height: 100vh;
-				padding: 2rem 0;
-				font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-			}
-
-			.card {
-				border: none;
-				border-radius: 15px;
-				box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-				overflow: hidden;
-				transition: transform 0.3s ease;
-			}
-
-			.card:hover {
-				transform: translateY(-5px);
-			}
-
-			.card-header {
-				background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-				color: white;
-				padding: 1.5rem;
-				position: relative;
-				overflow: hidden;
-			}
-
-			.card-header::before {
-				content: "";
-				position: absolute;
-				top: -50%;
-				right: -50%;
-				width: 200%;
-				height: 200%;
-				background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
-				transform: rotate(30deg);
-			}
-
-			.card-title {
-				font-weight: 700;
 				margin: 0;
-				position: relative;
+				background: var(--paper);
+				color: var(--ink);
+				font-family: var(--font-ui);
+				font-size: 14px;
+				line-height: 1.55;
+				-webkit-font-smoothing: antialiased;
+				text-rendering: optimizeLegibility;
+			}
+
+			h1,
+			h2,
+			h3,
+			p,
+			dl,
+			dt,
+			dd {
+				margin: 0;
+			}
+
+			button,
+			input,
+			select,
+			textarea {
+				font: inherit;
+				color: inherit;
+			}
+
+			button {
+				background: none;
+				border: 0;
+				padding: 0;
+				cursor: pointer;
+			}
+
+			a {
+				color: inherit;
+				text-decoration: none;
+			}
+
+			::selection {
+				background: rgba(179, 52, 31, 0.16);
+			}
+
+			/* ---------- Layout ---------- */
+
+			.page {
+				width: 100%;
+				max-width: 1180px;
+				margin: 0 auto;
+				padding: 40px 32px 72px;
+			}
+
+			.topbar {
+				display: flex;
+				align-items: flex-start;
+				justify-content: space-between;
+				gap: 24px;
+				margin-bottom: 28px;
+			}
+
+			.brand h1 {
+				font-size: 26px;
+				font-weight: 500;
+				line-height: 1.25;
+				letter-spacing: 0;
+			}
+
+			.brand p {
+				margin-top: 6px;
+				max-width: 60ch;
+				font-size: 14px;
+				color: var(--ink-2);
+			}
+
+			.topbar-actions {
 				display: flex;
 				align-items: center;
+				gap: 8px;
+				padding-top: 4px;
+			}
+
+			.workbench {
+				display: grid;
+				grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+				gap: 24px;
+				align-items: stretch;
+			}
+
+			.panel {
+				background: var(--surface);
+				border: 1px solid var(--line);
+				border-radius: var(--r-lg);
+				padding: 24px;
+			}
+
+			.panel-head {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 16px;
+				margin-bottom: 20px;
+			}
+
+			.panel-head h2 {
+				font-size: 16px;
+				font-weight: 500;
+				line-height: 1.3;
+			}
+
+			.workbench .panel-head {
+				flex-wrap: wrap;
+				row-gap: 2px;
+			}
+
+			.workbench .panel-head h2 {
+				white-space: nowrap;
+			}
+
+			.panel-note {
+				font-size: 12px;
+				color: var(--ink-3);
+			}
+
+			.head-left {
+				display: flex;
+				align-items: baseline;
+				gap: 12px;
+				flex-wrap: wrap;
+				min-width: 0;
+			}
+
+			/* ---------- Form ---------- */
+
+			.field {
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+			}
+
+			.field + .field {
+				margin-top: 18px;
+			}
+
+			.field-label {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 12px;
+				font-size: 13px;
+				font-weight: 500;
+				color: var(--ink-2);
+			}
+
+			.field-hint {
+				font-family: var(--font-mono);
+				font-size: 11px;
+				font-weight: 400;
+				color: var(--ink-3);
+				white-space: nowrap;
+			}
+
+			.field-note {
+				font-size: 12px;
+				color: var(--ink-3);
+			}
+
+			.field-row {
+				display: flex;
+				gap: 8px;
+			}
+
+			.field-row .input {
+				flex: 1;
+				min-width: 0;
+			}
+
+			.input {
+				width: 100%;
+				height: 44px;
+				padding: 0 12px;
+				background: var(--field);
+				border: 1px solid var(--line-2);
+				border-radius: var(--r-sm);
+				font-size: 14px;
+				font-variant-numeric: tabular-nums;
+				transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease), background-color 0.16s var(--ease);
+			}
+
+			.input:hover {
+				border-color: rgba(31, 28, 23, 0.34);
+			}
+
+			.input:focus {
+				outline: none;
+				border-color: var(--accent);
+				box-shadow: 0 0 0 3px var(--focus);
+			}
+
+			select.input {
+				appearance: none;
+				-webkit-appearance: none;
+				padding-right: 36px;
+				background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235c554a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+				background-repeat: no-repeat;
+				background-position: right 12px center;
+				background-size: 12px;
+			}
+
+			input[type="date"]::-webkit-calendar-picker-indicator {
+				opacity: 0.55;
+				cursor: pointer;
+			}
+
+			input[type="number"] {
+				appearance: textfield;
+				-moz-appearance: textfield;
+			}
+
+			input[type="number"]::-webkit-inner-spin-button,
+			input[type="number"]::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
+			}
+
+			.btn-info {
+				width: 44px;
+				height: 44px;
+				flex: none;
+				display: inline-flex;
+				align-items: center;
 				justify-content: center;
+				background: var(--field);
+				border: 1px solid var(--line-2);
+				border-radius: var(--r-sm);
+				color: var(--ink-2);
+				font-size: 15px;
+				transition: color 0.16s var(--ease), border-color 0.16s var(--ease), background-color 0.16s var(--ease);
 			}
 
-			.card-title i {
-				margin-right: 10px;
-				font-size: 1.5rem;
+			.btn-info:hover {
+				color: var(--ink);
+				border-color: rgba(31, 28, 23, 0.34);
+				background: var(--surface);
 			}
 
-			.form-control,
-			.form-select {
-				border-radius: 10px;
-				padding: 12px 15px;
-				border: 2px solid #e9ecef;
-				transition: all 0.3s;
+			.btn-info:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 2px;
 			}
 
-			.form-control:focus,
-			.form-select:focus {
-				border-color: var(--accent-color);
-				box-shadow: 0 0 0 0.25rem rgba(76, 201, 240, 0.25);
+			.link {
+				color: var(--ink-2);
+				border-bottom: 1px solid var(--line-2);
+				padding-bottom: 1px;
+				transition: color 0.16s var(--ease), border-color 0.16s var(--ease);
 			}
 
-			.form-label {
-				font-weight: 600;
-				color: #495057;
-				margin-bottom: 0.5rem;
+			.link:hover {
+				color: var(--accent-deep);
+				border-bottom-color: currentColor;
 			}
 
-			.btn-primary {
-				background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-				border: none;
-				padding: 12px 30px;
-				font-weight: 600;
-				border-radius: 10px;
-				text-transform: uppercase;
-				letter-spacing: 1px;
-				transition: all 0.3s;
+			.link:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 3px;
+				border-radius: 2px;
+			}
+
+			/* ---------- Switch ---------- */
+
+			.switch-row {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				margin-top: 6px;
+				padding: 6px 0;
+				font-size: 12px;
+				color: var(--ink-3);
+				cursor: pointer;
+				user-select: none;
+			}
+
+			.switch {
 				position: relative;
-				overflow: hidden;
+				width: 34px;
+				height: 20px;
+				flex: none;
 			}
 
-			.btn-primary:hover {
-				transform: translateY(-2px);
-				box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
+			.switch input {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				margin: 0;
+				opacity: 0;
+				cursor: pointer;
+				z-index: 2;
 			}
 
-			.btn-primary:active {
-				transform: translateY(0);
+			.switch-track {
+				position: absolute;
+				inset: 0;
+				border-radius: 999px;
+				background: rgba(31, 28, 23, 0.22);
+				transition: background-color 0.16s var(--ease);
+			}
+
+			.switch-thumb {
+				position: absolute;
+				top: 2px;
+				left: 2px;
+				width: 16px;
+				height: 16px;
+				border-radius: 50%;
+				background: #fff;
+				box-shadow: 0 1px 2px rgba(31, 28, 23, 0.25);
+				transition: transform 0.16s var(--ease);
+			}
+
+			.switch input:checked + .switch-track {
+				background: var(--accent);
+			}
+
+			.switch input:checked + .switch-track + .switch-thumb {
+				transform: translateX(14px);
+			}
+
+			.switch input:focus-visible + .switch-track {
+				box-shadow: 0 0 0 3px var(--focus);
+			}
+
+			/* ---------- Level scale ---------- */
+
+			.scale {
+				margin-top: 2px;
+			}
+
+			.scale-track {
+				display: flex;
+				justify-content: space-between;
+				align-items: flex-end;
+				height: 14px;
+				border-bottom: 1px solid var(--line);
+			}
+
+			.scale-tick {
+				width: 1px;
+				height: 7px;
+				background: var(--line-2);
+				border-radius: 1px;
+				transition: height 0.16s var(--ease), background-color 0.16s var(--ease);
+			}
+
+			.scale-tick.on {
+				width: 2px;
+				height: 14px;
+				background: var(--accent);
+			}
+
+			.scale-labels {
+				position: relative;
+				height: 16px;
+				margin-top: 6px;
+				font-family: var(--font-mono);
+				font-size: 11px;
+				color: var(--ink-3);
+			}
+
+			.scale-label {
+				position: absolute;
+				top: 0;
+				line-height: 1;
+			}
+
+			/* ---------- Buttons ---------- */
+
+			.btn {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 8px;
+				height: 36px;
+				padding: 0 14px;
+				border-radius: var(--r-sm);
+				border: 1px solid transparent;
+				font-size: 13px;
+				font-weight: 500;
+				white-space: nowrap;
+				transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease), transform 0.1s var(--ease);
+			}
+
+			.btn:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 2px;
+			}
+
+			.btn:active {
+				transform: translateY(1px);
+			}
+
+			.btn-accent {
+				background: var(--accent);
+				color: #fff;
+			}
+
+			.btn-accent:hover {
+				background: #9c2c1a;
+			}
+
+			.btn-quiet {
+				border-color: var(--line-2);
+				color: var(--ink-2);
+			}
+
+			.btn-quiet:hover {
+				color: var(--ink);
+				background: rgba(31, 28, 23, 0.05);
+				border-color: rgba(31, 28, 23, 0.3);
+			}
+
+			.btn-block {
+				width: 100%;
+				height: 48px;
+				margin-top: 24px;
+				font-size: 14px;
+			}
+
+			.icon-btn {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				width: 32px;
+				height: 32px;
+				flex: none;
+				border-radius: var(--r-sm);
+				border: 1px solid transparent;
+				color: var(--ink-3);
+				font-size: 15px;
+				transition: color 0.16s var(--ease), background-color 0.16s var(--ease), border-color 0.16s var(--ease);
+			}
+
+			.icon-btn:hover {
+				color: var(--ink);
+				background: rgba(31, 28, 23, 0.06);
+			}
+
+			.icon-btn:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 2px;
+			}
+
+			/* ---------- Result ---------- */
+
+			.result-panel {
+				display: flex;
+				flex-direction: column;
 			}
 
 			#result {
-				font-size: 1.1rem;
+				flex: 1;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				min-height: 300px;
+			}
+
+			#result.has-result {
+				justify-content: flex-start;
+			}
+
+			.result-body {
+				position: relative;
+			}
+
+			.result-main {
+				display: flex;
+				align-items: flex-start;
+				justify-content: space-between;
+				gap: 20px;
+			}
+
+			.result-figure {
+				min-width: 0;
+			}
+
+			.seal {
+				position: static;
+				flex: none;
+				width: 64px;
+				height: 64px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				gap: 1px;
+				border: 2px solid rgba(179, 52, 31, 0.8);
+				border-radius: 50%;
+				color: var(--accent);
+				transform: rotate(-8deg);
+				animation: stamp 0.24s var(--ease) both;
+			}
+
+			.seal::after {
+				content: "";
+				position: absolute;
+				inset: 4px;
+				border: 1px solid rgba(179, 52, 31, 0.32);
+				border-radius: 50%;
+			}
+
+			.seal span {
+				font-size: 9px;
+				line-height: 1;
+				color: var(--accent-deep);
+			}
+
+			.seal b {
+				font-family: var(--font-mono);
+				font-size: 20px;
 				font-weight: 500;
-				margin-top: 1.5rem;
-				padding: 1.5rem;
-				background: white;
-				border-radius: 10px;
-				box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-				border-left: 4px solid var(--primary-color);
-				word-break: break-word;
-				transition: all 0.3s;
+				line-height: 1.1;
+				font-variant-numeric: tabular-nums;
 			}
 
-			.form-text {
-				color: #6c757d;
-				font-size: 0.85rem;
-				margin-top: 0.25rem;
+			@keyframes stamp {
+				from {
+					transform: rotate(-16deg) scale(1.45);
+					opacity: 0;
+				}
+				to {
+					transform: rotate(-8deg) scale(1);
+					opacity: 1;
+				}
 			}
 
-			.form-check-input:checked {
-				background-color: var(--primary-color);
-				border-color: var(--primary-color);
+			.result-kicker {
+				font-size: 12px;
+				color: var(--ink-3);
 			}
 
-			.form-check-label {
-				color: #495057;
+			.result-ts {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				margin-top: 6px;
+			}
+
+			.result-ts > span {
+				font-family: var(--font-mono);
+				font-size: clamp(28px, 3.4vw, 40px);
 				font-weight: 500;
+				line-height: 1.1;
+				letter-spacing: -0.02em;
+				font-variant-numeric: tabular-nums;
 			}
 
-			@media (max-width: 768px) {
-				.card {
-					margin: 0 15px;
+			.result-date {
+				margin-top: 8px;
+				font-size: 14px;
+				color: var(--ink-2);
+				font-variant-numeric: tabular-nums;
+			}
+
+			.result-rows {
+				margin-top: 20px;
+				border-top: 1px solid var(--line);
+			}
+
+			.result-rows > div {
+				display: grid;
+				grid-template-columns: 132px minmax(0, 1fr);
+				gap: 16px;
+				align-items: baseline;
+				padding: 10px 0;
+				border-bottom: 1px solid var(--line);
+			}
+
+			.result-rows dt {
+				font-size: 13px;
+				color: var(--ink-3);
+			}
+
+			.result-rows dd {
+				font-size: 14px;
+				font-variant-numeric: tabular-nums;
+			}
+
+			.row-sub {
+				display: block;
+				margin-top: 2px;
+				font-family: var(--font-mono);
+				font-size: 11.5px;
+				color: var(--ink-3);
+			}
+
+			.copy-btn.is-done {
+				color: var(--accent);
+			}
+
+			.empty {
+				padding: 8px 0;
+			}
+
+			.empty-title {
+				font-size: 14px;
+				font-weight: 500;
+				color: var(--ink-2);
+			}
+
+			.empty-sub {
+				margin-top: 6px;
+				max-width: 36ch;
+				font-size: 13px;
+				color: var(--ink-3);
+			}
+
+			.result-loading {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				font-size: 13px;
+				color: var(--ink-3);
+			}
+
+			.result-error {
+				display: flex;
+				gap: 12px;
+				padding: 16px;
+				border: 1px solid rgba(179, 52, 31, 0.28);
+				background: var(--accent-tint);
+				border-radius: var(--r-sm);
+				font-size: 13px;
+				color: var(--accent-deep);
+			}
+
+			.result-error i {
+				font-size: 15px;
+				line-height: 1.4;
+				color: var(--accent);
+			}
+
+			/* ---------- Timeline samples ---------- */
+
+			.samples {
+				margin-top: 24px;
+			}
+
+			.sample-list {
+				display: flex;
+				flex-direction: column;
+				margin: 0 -12px;
+			}
+
+			.sample-row {
+				display: flex;
+				align-items: center;
+				gap: 4px;
+				padding: 0 12px;
+				border-top: 1px solid var(--line);
+				transition: background-color 0.16s var(--ease);
+			}
+
+			.sample-row:hover {
+				background: rgba(31, 28, 23, 0.035);
+			}
+
+			.sample-main {
+				flex: 1;
+				min-width: 0;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 16px;
+				padding: 14px 0;
+				text-align: left;
+			}
+
+			.sample-main:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: -2px;
+				border-radius: 4px;
+			}
+
+			.sample-name {
+				font-size: 14px;
+				font-weight: 500;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+
+			.sample-meta {
+				flex: none;
+				font-family: var(--font-mono);
+				font-size: 11.5px;
+				color: var(--ink-3);
+				font-variant-numeric: tabular-nums;
+			}
+
+			.sample-actions {
+				display: flex;
+				gap: 2px;
+				flex: none;
+			}
+
+			.sample-actions .icon-btn {
+				width: 28px;
+				height: 28px;
+				font-size: 14px;
+			}
+
+			.sample-actions .icon-btn.danger:hover {
+				color: var(--accent-deep);
+				background: rgba(179, 52, 31, 0.08);
+			}
+
+			.list-note {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				padding: 16px 0;
+				font-size: 13px;
+				color: var(--ink-3);
+			}
+
+			/* ---------- Table ---------- */
+
+			.data-table {
+				width: 100%;
+				border-collapse: collapse;
+				font-variant-numeric: tabular-nums;
+			}
+
+			.data-table th {
+				position: sticky;
+				top: 0;
+				z-index: 1;
+				padding: 0 0 8px;
+				background: var(--surface);
+				box-shadow: inset 0 -1px 0 var(--line);
+				font-size: 12px;
+				font-weight: 500;
+				color: var(--ink-3);
+				text-align: left;
+			}
+
+			.data-table th:last-child,
+			.data-table td:last-child {
+				text-align: right;
+			}
+
+			.data-table td {
+				padding: 9px 0;
+				border-bottom: 1px solid var(--line);
+				font-size: 14px;
+			}
+
+			.data-table td:first-child {
+				font-family: var(--font-mono);
+				font-size: 13px;
+				color: var(--ink-2);
+			}
+
+			.data-table tr:last-child td {
+				border-bottom: none;
+			}
+
+			.table-empty {
+				padding: 24px 0;
+				text-align: center;
+				font-size: 13px;
+				color: var(--ink-3);
+			}
+
+			/* ---------- Modal ---------- */
+
+			.modal {
+				display: none;
+				position: fixed;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: 100%;
+				z-index: 1050;
+				overflow-x: hidden;
+				overflow-y: auto;
+				outline: 0;
+			}
+
+			.modal.show {
+				display: block;
+			}
+
+			.modal-dialog {
+				position: relative;
+				width: auto;
+				max-width: 560px;
+				margin: 40px auto;
+			}
+
+			.modal-lg {
+				max-width: 720px;
+			}
+
+			.modal-dialog-centered {
+				display: flex;
+				align-items: center;
+				min-height: calc(100% - 80px);
+			}
+
+			.modal.fade .modal-dialog {
+				transform: translateY(8px);
+				opacity: 0;
+				transition: transform 0.18s var(--ease), opacity 0.18s var(--ease);
+			}
+
+			.modal.show .modal-dialog {
+				transform: none;
+				opacity: 1;
+			}
+
+			.modal-content {
+				width: 100%;
+				background: var(--surface);
+				border: 1px solid var(--line);
+				border-radius: var(--r-lg);
+				box-shadow: 0 24px 60px rgba(31, 28, 23, 0.18);
+				overflow: hidden;
+			}
+
+			.modal-header {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 16px;
+				padding: 18px 24px;
+				border-bottom: 1px solid var(--line);
+			}
+
+			.modal-title {
+				font-size: 16px;
+				font-weight: 500;
+				line-height: 1.3;
+			}
+
+			.modal-body {
+				max-height: 65vh;
+				overflow-y: auto;
+				padding: 20px 24px;
+			}
+
+			.modal-footer {
+				display: flex;
+				justify-content: flex-end;
+				gap: 8px;
+				padding: 16px 24px;
+				border-top: 1px solid var(--line);
+			}
+
+			.modal-note {
+				margin-bottom: 16px;
+				font-size: 12px;
+				color: var(--ink-3);
+				font-variant-numeric: tabular-nums;
+			}
+
+			.form-grid {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 16px;
+				margin-top: 16px;
+			}
+
+			.form-grid .field {
+				margin-top: 0;
+			}
+
+			.modal .field + .field {
+				margin-top: 14px;
+			}
+
+			.form-error {
+				margin-top: 14px;
+				padding: 10px 12px;
+				border: 1px solid rgba(179, 52, 31, 0.28);
+				background: var(--accent-tint);
+				border-radius: var(--r-sm);
+				font-size: 13px;
+				color: var(--accent-deep);
+			}
+
+			.modal-backdrop {
+				position: fixed;
+				top: 0;
+				left: 0;
+				z-index: 1040;
+				width: 100vw;
+				height: 100vh;
+				background: rgba(31, 28, 23, 0.45);
+				opacity: 0;
+			}
+
+			.modal-backdrop.fade {
+				transition: opacity 0.18s var(--ease);
+			}
+
+			.modal-backdrop.show {
+				opacity: 1;
+			}
+
+			body.modal-open {
+				overflow: hidden;
+			}
+
+			/* ---------- Utilities ---------- */
+
+			.d-none {
+				display: none !important;
+			}
+
+			.spinner {
+				display: inline-block;
+				width: 14px;
+				height: 14px;
+				border: 2px solid var(--line-2);
+				border-top-color: var(--accent);
+				border-radius: 50%;
+				animation: spin 0.7s linear infinite;
+				vertical-align: -2px;
+			}
+
+			.btn-accent .spinner {
+				border-color: rgba(255, 255, 255, 0.4);
+				border-top-color: #fff;
+			}
+
+			@keyframes spin {
+				to {
+					transform: rotate(360deg);
+				}
+			}
+
+			@media (max-width: 960px) {
+				.workbench {
+					grid-template-columns: minmax(0, 1fr);
 				}
 
-				.btn-primary {
-					width: 100%;
+				#result {
+					min-height: 0;
+					justify-content: flex-start;
 				}
 			}
 
-			.spinner-border {
-				width: 2rem;
-				height: 2rem;
+			@media (max-width: 640px) {
+				.page {
+					padding: 24px 16px 56px;
+				}
+
+				.samples .panel-note {
+					display: none;
+				}
+
+				.samples .panel-head {
+					gap: 12px;
+				}
+
+				.samples .panel-head .btn {
+					width: 36px;
+					padding: 0;
+				}
+
+				.samples .panel-head .btn span {
+					display: none;
+				}
+
+				.sample-main {
+					flex-direction: column;
+					align-items: flex-start;
+					gap: 2px;
+					padding: 12px 0;
+				}
+
+				.sample-name {
+					white-space: normal;
+				}
+
+				.topbar {
+					flex-direction: column;
+					align-items: stretch;
+					gap: 16px;
+				}
+
+				.brand h1 {
+					font-size: 22px;
+				}
+
+				.topbar-actions {
+					padding-top: 0;
+				}
+
+				.panel {
+					padding: 20px;
+				}
+
+				.seal {
+					width: 52px;
+					height: 52px;
+				}
+
+				.seal b {
+					font-size: 16px;
+				}
+
+				.result-rows > div {
+					grid-template-columns: 88px minmax(0, 1fr);
+					gap: 12px;
+				}
+
+				.result-ts > .icon-btn {
+					width: 28px;
+					height: 28px;
+				}
+
+				.form-grid {
+					grid-template-columns: 1fr;
+				}
+
+				.modal-dialog {
+					margin: 16px;
+				}
+
+				.modal-dialog-centered {
+					min-height: calc(100% - 32px);
+				}
+
+				.modal-body {
+					max-height: none;
+				}
+			}
+
+			@media (max-width: 360px) {
+				.result-main {
+					gap: 12px;
+				}
+
+				.seal {
+					width: 44px;
+					height: 44px;
+				}
+
+				.seal b {
+					font-size: 15px;
+				}
+
+				.result-ts > span {
+					font-size: 24px;
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				*,
+				*::before,
+				*::after {
+					animation-duration: 0.01ms !important;
+					animation-iteration-count: 1 !important;
+					transition-duration: 0.01ms !important;
+				}
 			}
 		</style>
 		<!-- Firebase SDK -->
@@ -161,127 +1116,133 @@
 		<script src="../js/firebase-config.js"></script>
 	</head>
 	<body>
-		<div class="container">
-			<div class="row justify-content-center">
-				<div class="col-lg-8">
-					<div class="card mb-4">
-						<div class="card-header">
-							<h2 class="card-title"><i class="bi bi-calculator"></i> Tính ngày mở cấp</h2>
-						</div>
-						<div class="card-body p-4">
-							<div class="row g-4">
-								<div class="col-md-6">
-									<div class="mb-3">
-										<label for="gameSelect" class="form-label">Chọn game:</label>
-										<div class="input-group">
-											<select class="form-select" id="gameSelect">
-												<!-- Các option sẽ được tạo động bằng JavaScript -->
-											</select>
-											<button class="btn btn-outline-secondary" id="viewGameInfo" title="Xem thông tin mở cấp" style="border-color: #dee2e6">
-												<i class="bi bi-info-circle"></i>
-											</button>
-										</div>
-									</div>
-
-									<div class="mb-3">
-										<label for="inputDate" class="form-label">Ngày cần tính</label>
-										<div class="input-group">
-											<span class="input-group-text"><i class="bi bi-calendar3"></i></span>
-											<input type="date" class="form-control" id="inputDate" required />
-										</div>
-										<div class="form-text mt-1">
-											<i class="bi bi-lightbulb"></i> Gợi ý:
-											<a
-												href="#"
-												id="suggestedSaturday"
-												style="text-decoration: none"
-												onclick="
-													setSuggestedDate();
-													return false;
-												"
-											></a>
-										</div>
-									</div>
-								</div>
-
-								<div class="col-md-6">
-									<div class="mb-3">
-										<label for="timeframeDays" class="form-label">Cấp Tối Đa (OpenLevelXX)</label>
-										<div class="d-flex flex-nowrap align-items-center">
-											<div class="input-group flex-grow-1 me-2">
-												<span class="input-group-text"><i class="bi bi-calendar-range"></i></span>
-												<input type="number" class="form-control" id="timeframeDays" min="0" placeholder="Nhập level hoặc số ngày" required />
-											</div>
-											<div class="form-check form-switch mb-0">
-												<input class="form-check-input" type="checkbox" id="useLevelLookup" checked />
-											</div>
-										</div>
-									</div>
-
-									<div class="mb-3">
-										<label for="openDays" class="form-label">Ngày Đã Mở Cấp</label>
-										<div class="input-group">
-											<span class="input-group-text"><i class="bi bi-clock-history"></i></span>
-											<input type="number" class="form-control" id="openDays" min="0" required />
-										</div>
-									</div>
-								</div>
-							</div>
-
-							<div class="d-grid gap-2 mt-4">
-								<button type="button" class="btn btn-primary btn-lg" onclick="calculateTimestamp()"><i class="bi bi-calculator me-2"></i> Tính</button>
-							</div>
-
-							<!-- Thêm khung timeframe mẫu -->
-							<div class="mt-4">
-								<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-									<h6 class="fw-bold mb-0"><i class="bi bi-collection-play"></i> Timeline Mở Cấp Khởi Tạo</h6>
-									<div class="d-flex align-items-center gap-2">
-										<button type="button" class="btn btn-sm btn-outline-secondary" id="authBtn" title="Đăng nhập để chỉnh sửa"><i class="bi bi-box-arrow-in-right me-1"></i><span>Đăng nhập</span></button>
-										<button type="button" class="btn btn-sm btn-primary d-none" id="addTimeframeBtn" title="Thêm timeline mẫu mới"><i class="bi bi-plus-lg"></i> Thêm</button>
-									</div>
-								</div>
-								<div class="list-group" id="timeframeSampleList"></div>
-							</div>
-						</div>
-					</div>
-
-					<div class="card">
-						<div class="card-header bg-secondary bg-opacity-10">
-							<h3 class="card-title mb-0"><i class="bi bi-card-heading"></i> Kết quả</h3>
-						</div>
-						<div class="card-body">
-							<div id="result" class="text-center py-3">
-								<p class="text-muted mb-0">Kết quả sẽ hiển thị tại đây sau khi tính toán</p>
-							</div>
-						</div>
-					</div>
+		<div class="page">
+			<header class="topbar">
+				<div class="brand">
+					<h1>Tính ngày mở cấp</h1>
+					<p>Tính thời điểm tạo server từ ngày mở cấp, cấp và số ngày đã mở.</p>
 				</div>
-			</div>
-		</div>
+				<div class="topbar-actions">
+					<button type="button" class="btn btn-quiet" id="authBtn" title="Đăng nhập để chỉnh sửa">
+						<i class="bi bi-box-arrow-in-right"></i><span>Đăng nhập</span>
+					</button>
+				</div>
+			</header>
 
-		<!-- Bootstrap JS Bundle with Popper -->
-		<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+			<main class="workbench">
+				<section class="panel" aria-labelledby="formTitle">
+					<div class="panel-head">
+						<h2 id="formTitle">Thông số</h2>
+						<span class="panel-note">Tính ngược từ ngày mở cấp</span>
+					</div>
+
+					<form id="calcForm" novalidate>
+						<div class="field">
+							<div class="field-label"><label for="gameSelect">Game</label></div>
+							<div class="field-row">
+								<select class="input" id="gameSelect">
+									<!-- Các option sẽ được tạo động bằng JavaScript -->
+								</select>
+								<button type="button" class="btn-info" id="viewGameInfo" title="Xem thông tin mở cấp" aria-label="Xem thông tin mở cấp">
+									<i class="bi bi-info-circle"></i>
+								</button>
+							</div>
+						</div>
+
+						<div class="field">
+							<div class="field-label"><label for="inputDate">Ngày mở cấp</label></div>
+							<input type="date" class="input" id="inputDate" required />
+							<p class="field-note"><a href="#" class="link" id="suggestedSaturday">Dùng thứ bảy</a></p>
+						</div>
+
+						<div class="field">
+							<div class="field-label">
+								<label for="timeframeDays" id="tfLabel">Cấp tối đa</label>
+								<span class="field-hint" id="tfHint">OpenLevelXX</span>
+							</div>
+							<input type="number" class="input" id="timeframeDays" min="0" placeholder="VD: 69" inputmode="numeric" required />
+							<div class="scale" id="levelScale" aria-hidden="true">
+								<div class="scale-track" id="scaleTrack"></div>
+								<div class="scale-labels" id="scaleLabels"></div>
+							</div>
+							<label class="switch-row">
+								<span class="switch">
+									<input type="checkbox" id="useLevelLookup" checked />
+									<span class="switch-track"></span>
+									<span class="switch-thumb"></span>
+								</span>
+								<span>Tra timeframe theo cấp</span>
+							</label>
+						</div>
+
+						<div class="field">
+							<div class="field-label">
+								<label for="openDays">Ngày đã mở cấp</label>
+								<span class="field-hint" id="openDaysHint"></span>
+							</div>
+							<input type="number" class="input" id="openDays" min="0" placeholder="VD: 2" inputmode="numeric" required />
+						</div>
+
+						<button type="button" class="btn btn-accent btn-block" id="calcBtn">
+							<i class="bi bi-calculator"></i><span>Tính</span>
+						</button>
+					</form>
+				</section>
+
+				<section class="panel result-panel" aria-labelledby="resultTitle">
+					<div class="panel-head">
+						<h2 id="resultTitle">Kết quả</h2>
+						<span class="panel-note">Unix giây</span>
+					</div>
+					<div id="result" aria-live="polite">
+						<div class="empty">
+							<p class="empty-title">Chưa có kết quả</p>
+							<p class="empty-sub">Chọn ngày, cấp và số ngày đã mở, rồi bấm Tính.</p>
+						</div>
+					</div>
+				</section>
+			</main>
+
+			<section class="panel samples" aria-labelledby="samplesTitle">
+				<div class="panel-head">
+					<div class="head-left">
+						<h2 id="samplesTitle">Timeline mở cấp khởi tạo</h2>
+						<span class="panel-note">Bấm một dòng để điền vào form</span>
+					</div>
+					<button type="button" class="btn btn-quiet d-none" id="addTimeframeBtn" aria-label="Thêm timeline mẫu">
+						<i class="bi bi-plus-lg"></i><span>Thêm</span>
+					</button>
+				</div>
+				<div class="sample-list" id="timeframeSampleList"></div>
+			</section>
+		</div>
 
 		<!-- Modal hiển thị thông tin game -->
 		<div class="modal fade" id="gameInfoModal" tabindex="-1" aria-labelledby="gameInfoModalLabel" aria-hidden="true">
-			<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+			<div class="modal-dialog modal-lg modal-dialog-centered">
 				<div class="modal-content">
-					<div class="modal-header bg-primary text-white">
-						<h5 class="modal-title" id="gameInfoModalLabel">Thông tin mở cấp</h5>
-						<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+					<div class="modal-header">
+						<h2 class="modal-title" id="gameInfoModalLabel">Thông tin mở cấp</h2>
+						<button type="button" class="icon-btn" data-bs-dismiss="modal" aria-label="Đóng">
+							<i class="bi bi-x-lg"></i>
+						</button>
 					</div>
 					<div class="modal-body">
-						<div class="table-responsive">
-							<table class="table table-striped table-hover">
-								<tbody id="gameInfoTableBody">
-									<!-- Dữ liệu sẽ được điền bằng JavaScript -->
-								</tbody>
-							</table>
-						</div>
+						<p class="modal-note d-none" id="gameInfoNote"></p>
+						<table class="data-table">
+							<thead>
+								<tr>
+									<th>Cấp độ</th>
+									<th>Thời gian mở</th>
+								</tr>
+							</thead>
+							<tbody id="gameInfoTableBody">
+								<!-- Dữ liệu sẽ được điền bằng JavaScript -->
+							</tbody>
+						</table>
 					</div>
 					<div class="modal-footer">
-						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+						<button type="button" class="btn btn-quiet" data-bs-dismiss="modal">Đóng</button>
 					</div>
 				</div>
 			</div>
@@ -291,26 +1252,30 @@
 		<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
 			<div class="modal-dialog modal-dialog-centered">
 				<div class="modal-content">
-					<div class="modal-header bg-primary text-white">
-						<h5 class="modal-title" id="loginModalLabel"><i class="bi bi-shield-lock me-2"></i>Đăng nhập</h5>
-						<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+					<div class="modal-header">
+						<h2 class="modal-title" id="loginModalLabel">Đăng nhập</h2>
+						<button type="button" class="icon-btn" data-bs-dismiss="modal" aria-label="Đóng">
+							<i class="bi bi-x-lg"></i>
+						</button>
 					</div>
-					<form id="loginForm">
+					<form id="loginForm" novalidate>
 						<div class="modal-body">
-							<p class="text-muted small mb-3">Đăng nhập để điều chỉnh Timeline Mở Cấp Khởi Tạo và đẩy dữ liệu lên Firebase.</p>
-							<div class="mb-3">
-								<label for="loginEmail" class="form-label">Email</label>
-								<input type="email" class="form-control" id="loginEmail" autocomplete="username" required />
+							<p class="modal-note">Đăng nhập để chỉnh sửa timeline mở cấp và đồng bộ lên Firebase.</p>
+							<div class="field">
+								<label class="field-label" for="loginEmail">Email</label>
+								<input type="email" class="input" id="loginEmail" autocomplete="username" required />
 							</div>
-							<div class="mb-3">
-								<label for="loginPassword" class="form-label">Mật khẩu</label>
-								<input type="password" class="form-control" id="loginPassword" autocomplete="current-password" required />
+							<div class="field">
+								<label class="field-label" for="loginPassword">Mật khẩu</label>
+								<input type="password" class="input" id="loginPassword" autocomplete="current-password" required />
 							</div>
-							<div id="loginError" class="alert alert-danger py-2 mb-0 d-none"></div>
+							<div id="loginError" class="form-error d-none" role="alert"></div>
 						</div>
 						<div class="modal-footer">
-							<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-							<button type="submit" class="btn btn-primary" id="loginSubmitBtn"><i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập</button>
+							<button type="button" class="btn btn-quiet" data-bs-dismiss="modal">Hủy</button>
+							<button type="submit" class="btn btn-accent" id="loginSubmitBtn">
+								<i class="bi bi-box-arrow-in-right"></i><span>Đăng nhập</span>
+							</button>
 						</div>
 					</form>
 				</div>
@@ -321,49 +1286,60 @@
 		<div class="modal fade" id="timeframeEditorModal" tabindex="-1" aria-labelledby="timeframeEditorModalLabel" aria-hidden="true">
 			<div class="modal-dialog modal-dialog-centered">
 				<div class="modal-content">
-					<div class="modal-header bg-primary text-white">
-						<h5 class="modal-title" id="timeframeEditorModalLabel">Thêm timeline mẫu</h5>
-						<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+					<div class="modal-header">
+						<h2 class="modal-title" id="timeframeEditorModalLabel">Thêm timeline mẫu</h2>
+						<button type="button" class="icon-btn" data-bs-dismiss="modal" aria-label="Đóng">
+							<i class="bi bi-x-lg"></i>
+						</button>
 					</div>
 					<form id="timeframeEditorForm" novalidate>
 						<div class="modal-body">
 							<input type="hidden" id="tfDocId" />
-							<div class="mb-3">
-								<label for="tfName" class="form-label">Game</label>
-								<input type="text" class="form-control" id="tfName" placeholder="VD: Võ Lâm Tây Vực" required />
+							<div class="field">
+								<label class="field-label" for="tfName">Game</label>
+								<input type="text" class="input" id="tfName" placeholder="VD: Võ Lâm Tây Vực" required />
 							</div>
-							<div class="row g-3">
-								<div class="col-6">
-									<label for="tfDays" class="form-label">Cấp Tối Đa (days)</label>
-									<input type="number" class="form-control" id="tfDays" min="1" placeholder="VD: 69" required />
+							<div class="form-grid">
+								<div class="field">
+									<div class="field-label"><label for="tfDays">Cấp tối đa</label></div>
+									<input type="number" class="input" id="tfDays" min="1" placeholder="VD: 69" required />
 								</div>
-								<div class="col-6">
-									<label for="tfDayType" class="form-label">Ngày Đã Mở Cấp (dayType)</label>
-									<input type="number" class="form-control" id="tfDayType" min="1" max="2" placeholder="1 hoặc 2" required />
+								<div class="field">
+									<div class="field-label"><label for="tfDayType">Ngày đã mở cấp</label></div>
+									<input type="number" class="input" id="tfDayType" min="1" max="2" placeholder="1 hoặc 2" required />
 								</div>
-								<div class="col-6">
-									<label for="tfGameIndex" class="form-label">Vị trí game (gameIndex)</label>
-									<input type="number" class="form-control" id="tfGameIndex" min="0" placeholder="VD: 1" required />
+								<div class="field">
+									<div class="field-label"><label for="tfGameIndex">Vị trí game</label></div>
+									<input type="number" class="input" id="tfGameIndex" min="0" placeholder="VD: 1" required />
 								</div>
-								<div class="col-6">
-									<label for="tfOrder" class="form-label">Thứ tự hiển thị (order)</label>
-									<input type="number" class="form-control" id="tfOrder" min="0" placeholder="VD: 2" required />
+								<div class="field">
+									<div class="field-label"><label for="tfOrder">Thứ tự hiển thị</label></div>
+									<input type="number" class="input" id="tfOrder" min="0" placeholder="VD: 2" required />
 								</div>
 							</div>
-							<div class="form-check form-switch mt-3">
-								<input class="form-check-input" type="checkbox" id="tfActive" checked />
-								<label class="form-check-label" for="tfActive">Hoạt động</label>
-							</div>
-							<div id="tfEditorError" class="alert alert-danger py-2 mt-3 mb-0 d-none"></div>
+							<label class="switch-row">
+								<span class="switch">
+									<input type="checkbox" id="tfActive" checked />
+									<span class="switch-track"></span>
+									<span class="switch-thumb"></span>
+								</span>
+								<span>Hoạt động</span>
+							</label>
+							<div id="tfEditorError" class="form-error d-none" role="alert"></div>
 						</div>
 						<div class="modal-footer">
-							<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-							<button type="submit" class="btn btn-primary" id="tfSaveBtn"><i class="bi bi-cloud-arrow-up me-1"></i>Lưu lên Firebase</button>
+							<button type="button" class="btn btn-quiet" data-bs-dismiss="modal">Hủy</button>
+							<button type="submit" class="btn btn-accent" id="tfSaveBtn">
+								<i class="bi bi-cloud-arrow-up"></i><span>Lưu</span>
+							</button>
 						</div>
 					</form>
 				</div>
 			</div>
 		</div>
+
+		<!-- Bootstrap JS Bundle with Popper -->
+		<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 		<script>
 			// Biến toàn cục lưu trữ dữ liệu game
@@ -373,12 +1349,10 @@
 			const auth = firebase.auth();
 			let authUser = null;
 
-			// Hàm hiển thị thông báo lỗi
-			function showError(message) {
-				document.getElementById("result").innerHTML = `<div class="alert alert-danger">${message}</div>`;
-			}
+			const $ = (id) => document.getElementById(id);
 
-			// Hàm escape HTML
+			// ==================== Tiện ích ====================
+
 			function escapeHtml(str) {
 				if (str === null || str === undefined) return "";
 				const div = document.createElement("div");
@@ -386,43 +1360,131 @@
 				return div.innerHTML;
 			}
 
-			// Tải danh sách timeframe mẫu từ Firebase
+			function pad2(n) {
+				return String(n).padStart(2, "0");
+			}
+
+			// 12/12/2026, 04:00 kèm thứ
+			function formatDateTimeVN(date) {
+				const weekdays = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+				return `${weekdays[date.getDay()]}, ${pad2(date.getDate())}/${pad2(date.getMonth() + 1)}/${date.getFullYear()} · ${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+			}
+
+			function formatLastUpdate(value) {
+				if (!value) return "";
+				const m = String(value).match(/(\d{4})-(\d{2})-(\d{2})/);
+				return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+			}
+
+			async function copyText(text) {
+				if (navigator.clipboard && window.isSecureContext) {
+					try {
+						await navigator.clipboard.writeText(text);
+						return;
+					} catch (error) {
+						console.warn("Clipboard API không dùng được, thử execCommand:", error);
+					}
+				}
+
+				const ta = document.createElement("textarea");
+				ta.value = text;
+				ta.setAttribute("readonly", "");
+				ta.style.position = "fixed";
+				ta.style.opacity = "0";
+				document.body.appendChild(ta);
+				ta.select();
+				let ok = false;
+				try {
+					ok = document.execCommand("copy");
+				} finally {
+					ta.remove();
+				}
+				if (!ok) throw new Error("Không sao chép được");
+			}
+
+			// ==================== Trạng thái kết quả ====================
+
+			function renderEmptyResult() {
+				const el = $("result");
+				el.classList.remove("has-result");
+				el.innerHTML = `
+					<div class="empty">
+						<p class="empty-title">Chưa có kết quả</p>
+						<p class="empty-sub">Chọn ngày, cấp và số ngày đã mở, rồi bấm Tính.</p>
+					</div>
+				`;
+			}
+
+			function renderLoadingResult() {
+				const el = $("result");
+				el.classList.remove("has-result");
+				el.innerHTML = `<div class="result-loading"><span class="spinner"></span>Đang tải dữ liệu</div>`;
+			}
+
+			function showError(message) {
+				const el = $("result");
+				el.classList.remove("has-result");
+				el.innerHTML = `
+					<div class="result-error" role="alert">
+						<i class="bi bi-exclamation-triangle"></i>
+						<p>${escapeHtml(message)}</p>
+					</div>
+				`;
+			}
+
+			// ==================== Timeline mẫu ====================
+
 			async function loadTimeframeSamples() {
-				const container = document.getElementById("timeframeSampleList");
-				container.innerHTML = '<div class="text-center text-muted py-3"><div class="spinner-border spinner-border-sm" role="status"></div> Đang tải...</div>';
+				const container = $("timeframeSampleList");
+				container.innerHTML = `<p class="list-note"><span class="spinner"></span>Đang tải</p>`;
 				try {
 					const snapshot = await db.collection("jxmTimeframes").orderBy("order", "asc").get();
 					const samples = [];
 					snapshot.forEach((doc) => samples.push({ id: doc.id, ...doc.data() }));
 					const activeSamples = samples.filter((s) => s.active !== false);
-					container.innerHTML = "";
 					if (activeSamples.length === 0) {
-						container.innerHTML = '<div class="list-group-item text-muted">Chưa có timeframe mẫu</div>';
+						container.innerHTML = `<p class="list-note">Chưa có timeline mẫu</p>`;
 						return;
 					}
+					container.innerHTML = "";
+
 					activeSamples.forEach((s) => {
 						const item = document.createElement("div");
-						item.className = "list-group-item d-flex justify-content-between align-items-center gap-2";
+						item.className = "sample-row";
 						item.dataset.days = s.days;
 						item.dataset.dayType = s.dayType;
 						item.dataset.gameIndex = s.gameIndex;
 
-						const selectLink = document.createElement("a");
-						selectLink.href = "#";
-						selectLink.className = "flex-grow-1 text-decoration-none d-flex justify-content-between align-items-center tf-select";
-						selectLink.style.color = "#212529";
-						selectLink.innerHTML = `<span>${escapeHtml(s.name)}</span> <span class="badge bg-primary rounded-pill">${s.days} ngày thứ ${s.dayType}</span>`;
-						item.appendChild(selectLink);
+						const main = document.createElement("button");
+						main.type = "button";
+						main.className = "sample-main tf-select";
+						main.innerHTML = `
+							<span class="sample-name">${escapeHtml(s.name)}</span>
+							<span class="sample-meta">Cấp ${escapeHtml(s.days)} · mở ${escapeHtml(s.dayType)} ngày</span>
+						`;
+						item.appendChild(main);
 
 						if (authUser) {
 							const actions = document.createElement("div");
-							actions.className = "d-flex gap-1 flex-shrink-0";
-							actions.innerHTML = `
-								<button type="button" class="btn btn-sm btn-outline-primary border-0 py-0 px-2 tf-edit" title="Sửa"><i class="bi bi-pencil"></i></button>
-								<button type="button" class="btn btn-sm btn-outline-danger border-0 py-0 px-2 tf-delete" title="Xóa"><i class="bi bi-trash"></i></button>
-							`;
-							actions.querySelector(".tf-edit").addEventListener("click", () => openTimeframeEditor(s));
-							actions.querySelector(".tf-delete").addEventListener("click", () => deleteTimeframe(s));
+							actions.className = "sample-actions";
+
+							const edit = document.createElement("button");
+							edit.type = "button";
+							edit.className = "icon-btn tf-edit";
+							edit.title = "Sửa";
+							edit.setAttribute("aria-label", `Sửa ${s.name}`);
+							edit.innerHTML = `<i class="bi bi-pencil"></i>`;
+							edit.addEventListener("click", () => openTimeframeEditor(s));
+
+							const del = document.createElement("button");
+							del.type = "button";
+							del.className = "icon-btn danger tf-delete";
+							del.title = "Xóa";
+							del.setAttribute("aria-label", `Xóa ${s.name}`);
+							del.innerHTML = `<i class="bi bi-trash"></i>`;
+							del.addEventListener("click", () => deleteTimeframe(s));
+
+							actions.append(edit, del);
 							item.appendChild(actions);
 						}
 
@@ -430,35 +1492,32 @@
 					});
 				} catch (error) {
 					console.error("Lỗi khi tải timeframe mẫu:", error);
-					container.innerHTML = '<div class="list-group-item text-muted">Không thể tải timeframe mẫu</div>';
+					container.innerHTML = `<p class="list-note">Không tải được timeline mẫu</p>`;
 				}
 			}
 
 			// ==================== Xác thực ====================
 
-			// Theo dõi trạng thái đăng nhập
 			auth.onAuthStateChanged(function (user) {
 				authUser = user;
 				updateAuthUI();
 				loadTimeframeSamples();
 			});
 
-			// Cập nhật giao diện theo trạng thái đăng nhập
 			function updateAuthUI() {
-				const authBtn = document.getElementById("authBtn");
-				const addBtn = document.getElementById("addTimeframeBtn");
+				const authBtn = $("authBtn");
+				const addBtn = $("addTimeframeBtn");
 				if (authUser) {
 					authBtn.title = `Đăng xuất (${authUser.email})`;
-					authBtn.innerHTML = '<i class="bi bi-box-arrow-right me-1"></i><span>Đăng xuất</span>';
+					authBtn.innerHTML = `<i class="bi bi-box-arrow-right"></i><span>Đăng xuất</span>`;
 					addBtn.classList.remove("d-none");
 				} else {
 					authBtn.title = "Đăng nhập để chỉnh sửa";
-					authBtn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i><span>Đăng nhập</span>';
+					authBtn.innerHTML = `<i class="bi bi-box-arrow-in-right"></i><span>Đăng nhập</span>`;
 					addBtn.classList.add("d-none");
 				}
 			}
 
-			// Xử lý nút Đăng nhập / Đăng xuất
 			function handleAuthClick() {
 				if (authUser) {
 					if (confirm(`Đăng xuất khỏi tài khoản ${authUser.email}?`)) {
@@ -470,76 +1529,73 @@
 			}
 
 			function showLoginModal() {
-				document.getElementById("loginError").classList.add("d-none");
-				document.getElementById("loginForm").reset();
-				new bootstrap.Modal(document.getElementById("loginModal")).show();
+				$("loginError").classList.add("d-none");
+				$("loginForm").reset();
+				bootstrap.Modal.getOrCreateInstance($("loginModal")).show();
 			}
 
-			// Dịch thông báo lỗi đăng nhập sang tiếng Việt
 			function translateAuthError(error) {
 				const map = {
-					"auth/invalid-email": "Email không hợp lệ.",
-					"auth/user-not-found": "Tài khoản không tồn tại.",
-					"auth/wrong-password": "Mật khẩu không đúng.",
-					"auth/invalid-credential": "Email hoặc mật khẩu không đúng.",
-					"auth/too-many-requests": "Quá nhiều lần thử. Vui lòng thử lại sau.",
-					"auth/network-request-failed": "Lỗi kết nối mạng. Vui lòng thử lại.",
+					"auth/invalid-email": "Email không hợp lệ",
+					"auth/user-not-found": "Tài khoản không tồn tại",
+					"auth/wrong-password": "Mật khẩu không đúng",
+					"auth/invalid-credential": "Email hoặc mật khẩu không đúng",
+					"auth/too-many-requests": "Quá nhiều lần thử. Vui lòng thử lại sau",
+					"auth/network-request-failed": "Lỗi kết nối mạng. Vui lòng thử lại",
 				};
 				return map[error.code] || `Đăng nhập thất bại: ${error.message}`;
 			}
 
-			// Xử lý submit form đăng nhập
-			document.getElementById("loginForm").addEventListener("submit", async function (e) {
+			$("loginForm").addEventListener("submit", async function (e) {
 				e.preventDefault();
-				const errEl = document.getElementById("loginError");
-				const submitBtn = document.getElementById("loginSubmitBtn");
+				const errEl = $("loginError");
+				const submitBtn = $("loginSubmitBtn");
+				const email = $("loginEmail").value.trim();
+				const password = $("loginPassword").value;
 				errEl.classList.add("d-none");
+
+				if (!email || !password) {
+					errEl.textContent = !email ? "Vui lòng nhập email" : "Vui lòng nhập mật khẩu";
+					errEl.classList.remove("d-none");
+					return;
+				}
+
 				submitBtn.disabled = true;
-				submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang đăng nhập...';
+				submitBtn.innerHTML = `<span class="spinner"></span><span>Đang đăng nhập</span>`;
 				try {
-					await auth.signInWithEmailAndPassword(document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value);
-					bootstrap.Modal.getInstance(document.getElementById("loginModal")).hide();
+					await auth.signInWithEmailAndPassword(email, password);
+					bootstrap.Modal.getInstance($("loginModal"))?.hide();
 				} catch (error) {
 					console.error("Lỗi đăng nhập:", error);
 					errEl.textContent = translateAuthError(error);
 					errEl.classList.remove("d-none");
 				} finally {
 					submitBtn.disabled = false;
-					submitBtn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập';
+					submitBtn.innerHTML = `<i class="bi bi-box-arrow-in-right"></i><span>Đăng nhập</span>`;
 				}
 			});
 
 			// ==================== CRUD timeline mẫu ====================
 
-			let timeframeEditorModalInstance = null;
-			function getEditorModal() {
-				if (!timeframeEditorModalInstance) {
-					timeframeEditorModalInstance = new bootstrap.Modal(document.getElementById("timeframeEditorModal"));
-				}
-				return timeframeEditorModalInstance;
-			}
-
-			// Mở modal thêm/sửa timeline mẫu
 			async function openTimeframeEditor(sample = null) {
-				const form = document.getElementById("timeframeEditorForm");
-				const errEl = document.getElementById("tfEditorError");
+				const form = $("timeframeEditorForm");
+				const errEl = $("tfEditorError");
 				form.reset();
 				errEl.classList.add("d-none");
 
-				const title = document.getElementById("timeframeEditorModalLabel");
+				const title = $("timeframeEditorModalLabel");
 				if (sample) {
 					title.textContent = "Sửa timeline mẫu";
-					document.getElementById("tfDocId").value = sample.id;
-					document.getElementById("tfName").value = sample.name ?? "";
-					document.getElementById("tfDays").value = sample.days ?? "";
-					document.getElementById("tfDayType").value = sample.dayType ?? "";
-					document.getElementById("tfGameIndex").value = sample.gameIndex ?? "";
-					document.getElementById("tfOrder").value = sample.order ?? "";
-					document.getElementById("tfActive").checked = sample.active !== false;
+					$("tfDocId").value = sample.id;
+					$("tfName").value = sample.name ?? "";
+					$("tfDays").value = sample.days ?? "";
+					$("tfDayType").value = sample.dayType ?? "";
+					$("tfGameIndex").value = sample.gameIndex ?? "";
+					$("tfOrder").value = sample.order ?? "";
+					$("tfActive").checked = sample.active !== false;
 				} else {
 					title.textContent = "Thêm timeline mẫu";
-					document.getElementById("tfDocId").value = "";
-					// Gợi ý thứ tự hiển thị = max(order) + 1
+					$("tfDocId").value = "";
 					try {
 						const snapshot = await db.collection("jxmTimeframes").get();
 						let maxOrder = -1;
@@ -547,19 +1603,18 @@
 							const o = doc.data().order;
 							if (typeof o === "number" && o > maxOrder) maxOrder = o;
 						});
-						document.getElementById("tfOrder").value = maxOrder + 1;
+						$("tfOrder").value = maxOrder + 1;
 					} catch (e) {
 						console.error("Lỗi khi tính thứ tự hiển thị:", e);
 					}
 				}
 
-				getEditorModal().show();
+				bootstrap.Modal.getOrCreateInstance($("timeframeEditorModal")).show();
 			}
 
-			// Lưu timeline mẫu lên Firebase (thêm mới hoặc cập nhật)
-			document.getElementById("timeframeEditorForm").addEventListener("submit", async function (e) {
+			$("timeframeEditorForm").addEventListener("submit", async function (e) {
 				e.preventDefault();
-				const errEl = document.getElementById("tfEditorError");
+				const errEl = $("tfEditorError");
 				errEl.classList.add("d-none");
 
 				if (!authUser) {
@@ -567,17 +1622,16 @@
 					return;
 				}
 
-				// Validate giống trang admin
-				const name = document.getElementById("tfName").value.trim();
-				const days = parseInt(document.getElementById("tfDays").value);
-				const dayType = parseInt(document.getElementById("tfDayType").value);
-				const gameIndex = parseInt(document.getElementById("tfGameIndex").value);
-				const order = parseInt(document.getElementById("tfOrder").value);
+				const name = $("tfName").value.trim();
+				const days = parseInt($("tfDays").value);
+				const dayType = parseInt($("tfDayType").value);
+				const gameIndex = parseInt($("tfGameIndex").value);
+				const order = parseInt($("tfOrder").value);
 
 				let msg = null;
 				if (!name) msg = "Vui lòng nhập tên game";
-				else if (isNaN(days) || days <= 0) msg = "Số ngày timeframe phải là số lớn hơn 0";
-				else if (isNaN(dayType) || dayType <= 0) msg = "Thứ mở cấp phải là số lớn hơn 0";
+				else if (isNaN(days) || days <= 0) msg = "Cấp tối đa phải lớn hơn 0";
+				else if (isNaN(dayType) || dayType <= 0) msg = "Ngày đã mở cấp phải lớn hơn 0";
 				else if (isNaN(gameIndex) || gameIndex < 0) msg = "Vị trí game phải là số không âm";
 				else if (isNaN(order) || order < 0) msg = "Vui lòng nhập thứ tự hiển thị";
 				if (msg) {
@@ -586,31 +1640,30 @@
 					return;
 				}
 
-				const docId = document.getElementById("tfDocId").value;
-				const data = { name, days, dayType, gameIndex, order, active: document.getElementById("tfActive").checked };
+				const docId = $("tfDocId").value;
+				const data = { name, days, dayType, gameIndex, order, active: $("tfActive").checked };
 
-				const saveBtn = document.getElementById("tfSaveBtn");
+				const saveBtn = $("tfSaveBtn");
 				saveBtn.disabled = true;
-				saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang lưu...';
+				saveBtn.innerHTML = `<span class="spinner"></span><span>Đang lưu</span>`;
 				try {
 					if (docId) {
 						await db.collection("jxmTimeframes").doc(docId).update(data);
 					} else {
 						await db.collection("jxmTimeframes").add(data);
 					}
-					getEditorModal().hide();
+					bootstrap.Modal.getInstance($("timeframeEditorModal"))?.hide();
 					await loadTimeframeSamples();
 				} catch (error) {
 					console.error("Lỗi khi lưu timeframe:", error);
-					errEl.textContent = `Không thể lưu dữ liệu: ${error.message}`;
+					errEl.textContent = `Không lưu được dữ liệu: ${error.message}`;
 					errEl.classList.remove("d-none");
 				} finally {
 					saveBtn.disabled = false;
-					saveBtn.innerHTML = '<i class="bi bi-cloud-arrow-up me-1"></i>Lưu lên Firebase';
+					saveBtn.innerHTML = `<i class="bi bi-cloud-arrow-up"></i><span>Lưu</span>`;
 				}
 			});
 
-			// Xóa timeline mẫu khỏi Firebase
 			async function deleteTimeframe(sample) {
 				if (!authUser) {
 					showLoginModal();
@@ -622,68 +1675,60 @@
 					await loadTimeframeSamples();
 				} catch (error) {
 					console.error("Lỗi khi xóa timeframe:", error);
-					showError(`Không thể xóa timeline: ${error.message}`);
+					showError(`Không xóa được timeline: ${error.message}`);
 				}
 			}
 
-			// Gắn sự kiện cho các nút điều khiển timeline
-			document.getElementById("authBtn").addEventListener("click", handleAuthClick);
-			document.getElementById("addTimeframeBtn").addEventListener("click", () => openTimeframeEditor());
+			// ==================== Dữ liệu game ====================
 
-			// Tải dữ liệu từ file JSON
 			async function loadGameData() {
-				const resultElement = document.getElementById("result");
-				resultElement.innerHTML = '<div class="text-center"><div class="spinner-border" role="status"></div></div>';
+				renderLoadingResult();
 				try {
 					const response = await fetch("data/game_levels.json");
-					if (!response.ok) throw new Error("Không thể tải dữ liệu game");
+					if (!response.ok) throw new Error("Không tải được dữ liệu game");
 					gameData = await response.json();
 					if (!gameData || typeof gameData !== "object" || !Object.keys(gameData).length) {
 						throw new Error("Dữ liệu game không hợp lệ");
 					}
 					currentGameData = gameData[Object.keys(gameData)[0]];
 					updateGameSelect();
-					resultElement.innerHTML = '<p class="text-muted mb-0">Kết quả sẽ hiển thị tại đây sau khi tính toán</p>';
+					renderEmptyResult();
 				} catch (error) {
 					console.error("Lỗi khi tải dữ liệu game:", error);
-					showError("Không thể tải dữ liệu game. Vui lòng thử lại sau.");
+					showError("Không tải được dữ liệu game. Vui lòng thử lại sau.");
 				}
 			}
 
-			// Cập nhật dữ liệu từ file tab
 			async function updateLevelsFromTabFiles() {
 				try {
 					const response = await fetch("data/game_levels.json");
-					if (!response.ok) throw new Error("Không thể tải dữ liệu game");
-					let gameData = await response.json();
+					if (!response.ok) throw new Error("Không tải được dữ liệu game");
+					const data = await response.json();
 
 					await Promise.all(
-						Object.entries(gameData).map(async ([gameId, gameInfo]) => {
+						Object.entries(data).map(async ([gameId, gameInfo]) => {
 							if (!gameInfo.url) return;
 							const tabUrl = `data/time/${gameInfo.url}/timeframe_New.tab`;
 
 							try {
-								// Lấy nội dung file
 								const tabResponse = await fetch(tabUrl);
-								if (!tabResponse.ok) throw new Error(`Lỗi khi tải file tab: ${tabUrl}`);
-
+								if (!tabResponse.ok) throw new Error(`Không tải được file tab: ${tabUrl}`);
 								const tabContent = await tabResponse.text();
-								gameData[gameId].levelToOpenDays = parseTabData(tabContent);
+								data[gameId].levelToOpenDays = parseTabData(tabContent);
 							} catch (error) {
 								console.error(`Lỗi khi xử lý ${gameInfo.name}:`, error);
 								throw error;
 							}
 						}),
 					);
-					return gameData;
+					return data;
 				} catch (error) {
 					console.error("Lỗi khi cập nhật dữ liệu:", error);
-					showError("Không thể cập nhật dữ liệu game. Vui lòng thử lại sau.");
+					showError("Không cập nhật được dữ liệu game. Vui lòng thử lại sau.");
 					throw error;
 				}
 			}
 
-			// Phân tích dữ liệu từ file tab
 			function parseTabData(tabContent) {
 				const lines = tabContent.split("\n");
 				const levels = [];
@@ -696,9 +1741,7 @@
 					if (!line) continue;
 
 					const columns = line.split("\t");
-					if (columns.length < 7) {
-						continue;
-					}
+					if (columns.length < 7) continue;
 
 					if (columns[0] && columns[0].startsWith("OpenLevel")) {
 						try {
@@ -721,11 +1764,8 @@
 				return levels.sort((a, b) => a.level - b.level);
 			}
 
-			// Cập nhật select box với dữ liệu game
 			function updateGameSelect() {
-				const gameSelect = document.getElementById("gameSelect");
-				if (!gameSelect) return;
-
+				const gameSelect = $("gameSelect");
 				gameSelect.innerHTML = "";
 				Object.entries(gameData).forEach(([key, game]) => {
 					const option = document.createElement("option");
@@ -734,17 +1774,111 @@
 					gameSelect.appendChild(option);
 				});
 
-				gameSelect.addEventListener("change", function () {
-					const selectedGame = this.value;
-					currentGameData = gameData[selectedGame];
-				});
+				gameSelect.onchange = function () {
+					currentGameData = gameData[this.value];
+					renderLevelScale();
+					updateScaleActive();
+				};
 
 				if (gameSelect.options.length > 0) {
 					gameSelect.dispatchEvent(new Event("change"));
 				}
 			}
 
-			// Bảng dữ liệu tra cứu level -> số ngày timeframe
+			// ==================== Thước cấp ====================
+
+			function getLevels() {
+				const levels = (currentGameData?.levelToOpenDays || []).map((item) => item.level).filter((level) => Number.isFinite(level));
+				return [...new Set(levels)].sort((a, b) => a - b);
+			}
+
+			function renderLevelScale() {
+				const track = $("scaleTrack");
+				const labels = $("scaleLabels");
+				const scale = $("levelScale");
+				const levels = getLevels();
+
+				track.innerHTML = "";
+				labels.innerHTML = "";
+
+				if (levels.length < 2) {
+					scale.classList.add("d-none");
+					setLevelHint();
+					return;
+				}
+
+				const count = levels.length;
+				levels.forEach((level) => {
+					const tick = document.createElement("span");
+					tick.className = "scale-tick";
+					tick.dataset.level = level;
+					track.appendChild(tick);
+				});
+
+				const marks = [0];
+				const mid = levels.indexOf(129);
+				if (mid > 0 && mid < count - 1) marks.push(mid);
+				marks.push(count - 1);
+
+				marks.forEach((index) => {
+					const label = document.createElement("span");
+					label.className = "scale-label";
+					label.textContent = levels[index];
+					if (index === 0) {
+						label.style.left = "0";
+					} else if (index === count - 1) {
+						label.style.left = "100%";
+						label.style.transform = "translateX(-100%)";
+					} else {
+						label.style.left = `${(index / (count - 1)) * 100}%`;
+						label.style.transform = "translateX(-50%)";
+					}
+					labels.appendChild(label);
+				});
+
+				syncMode();
+				updateScaleActive();
+			}
+
+			function setLevelHint() {
+				if (!$("useLevelLookup").checked) {
+					$("tfHint").textContent = "Số ngày";
+					return;
+				}
+				const levels = getLevels();
+				$("tfHint").textContent = levels.length ? `OpenLevelXX · ${levels[0]}–${levels[levels.length - 1]}` : "OpenLevelXX";
+			}
+
+			function syncMode() {
+				const levelMode = $("useLevelLookup").checked;
+				$("tfLabel").textContent = levelMode ? "Cấp tối đa" : "Timeframe (ngày)";
+				$("timeframeDays").placeholder = levelMode ? "VD: 69" : "VD: 33";
+				$("levelScale").classList.toggle("d-none", !levelMode || getLevels().length < 2);
+				setLevelHint();
+				updateOpenDaysHint();
+			}
+
+			function updateScaleActive() {
+				const value = parseInt($("timeframeDays").value, 10);
+				document.querySelectorAll(".scale-tick").forEach((tick) => {
+					tick.classList.toggle("on", Number(tick.dataset.level) === value);
+				});
+				updateOpenDaysHint();
+			}
+
+			function updateOpenDaysHint() {
+				const hint = $("openDaysHint");
+				if (!$("useLevelLookup").checked) {
+					hint.textContent = "";
+					return;
+				}
+				const level = parseInt($("timeframeDays").value, 10);
+				const item = (currentGameData?.levelToOpenDays || []).find((entry) => entry.level === level);
+				hint.textContent = item ? `Tối đa ${item.days} ngày` : "";
+			}
+
+			// ==================== Tra cứu timeframe ====================
+
 			const levelToTimeframe = [
 				{ level: 39, days: 1 },
 				{ level: 49, days: 6 },
@@ -758,7 +1892,6 @@
 				{ level: 129, days: 429 },
 			];
 
-			// Hàm tra cứu số ngày timeframe từ level
 			function getTimeframeFromLevel(level) {
 				const sortedLevels = [...levelToTimeframe].sort((a, b) => a.level - b.level);
 				if (level <= sortedLevels[0].level) return sortedLevels[0].days;
@@ -772,21 +1905,20 @@
 				return 0;
 			}
 
-			// Hàm tính số ngày đã mở cấp dựa trên level
 			function getOpenDaysFromLevel(level, inputDays, timeframe) {
 				const sortedLevels = [...currentGameData.levelToOpenDays].sort((a, b) => a.level - b.level);
 				const maxAllowedDays = sortedLevels.find((item) => item.level === level)?.days;
 
 				if (maxAllowedDays === undefined) {
-					throw new Error(`Không tìm thấy thông tin cho level ${level}`);
+					throw new Error(`Không tìm thấy thông tin cho cấp ${level}`);
 				}
 
 				const inputDaysInt = parseInt(inputDays);
 				if (isNaN(inputDaysInt) || inputDaysInt <= 0) {
-					throw new Error("Giá trị ngày đã mở cấp phải là số lớn hơn 0");
+					throw new Error("Ngày đã mở cấp phải lớn hơn 0");
 				}
 				if (inputDaysInt > maxAllowedDays) {
-					throw new Error(`Giá trị nhập vào không được vượt quá ${maxAllowedDays} cho level ${level}`);
+					throw new Error(`Ngày đã mở cấp không được vượt quá ${maxAllowedDays} cho cấp ${level}`);
 				}
 
 				if (timeframe < 139) {
@@ -797,18 +1929,17 @@
 				return milestoneLevels.reduce((sum, item) => sum + item.days, 0) + inputDaysInt;
 			}
 
-			// Hàm tính timestamp
-			function calculateTimestamp() {
-				const inputDate = new Date(document.getElementById("inputDate").value);
-				const timeframeInput = document.getElementById("timeframeDays").value;
-				const openDaysInput = document.getElementById("openDays").value;
-				const useLevelLookup = document.getElementById("useLevelLookup").checked;
-				const resultElement = document.getElementById("result");
+			// ==================== Tính toán ====================
 
-				resultElement.innerHTML = "";
+			function calculateTimestamp() {
+				const inputDate = new Date($("inputDate").value);
+				const timeframeInput = $("timeframeDays").value;
+				const openDaysInput = $("openDays").value;
+				const useLevelLookup = $("useLevelLookup").checked;
+				const resultElement = $("result");
 
 				if (isNaN(inputDate.getTime())) {
-					showError("Vui lòng chọn ngày hợp lệ!");
+					showError("Vui lòng chọn ngày hợp lệ");
 					return;
 				}
 
@@ -818,21 +1949,24 @@
 				}
 
 				let timeframeDays, openDays;
+				let level = null;
+				let breakdown = "";
+
 				if (useLevelLookup) {
-					const level = parseInt(timeframeInput);
-					if (isNaN(level) || level < 0) {
-						showError("Level phải là số dương!");
+					level = parseInt(timeframeInput);
+					if (isNaN(level)) {
+						showError("Vui lòng nhập cấp tối đa");
 						return;
 					}
 
 					const validLevels = currentGameData.levelToOpenDays.map((item) => item.level);
 					if (!validLevels.includes(level)) {
-						showError(`Level phải là một trong các giá trị sau: ${validLevels.join(", ")}`);
+						showError(`Cấp ${level} không có trong danh sách mở cấp của game này`);
 						return;
 					}
 
 					if (isNaN(parseInt(openDaysInput)) || openDaysInput === "") {
-						showError("Vui lòng nhập số ngày đã mở cấp!");
+						showError("Vui lòng nhập số ngày đã mở cấp");
 						return;
 					}
 
@@ -844,46 +1978,23 @@
 						return;
 					}
 
-					let calculationSteps = "";
 					if (level >= 139) {
-						const milestoneLevels = [...currentGameData.levelToOpenDays].filter((item) => item.level >= 129 && item.level < level).sort((a, b) => a.level - b.level);
-						if (milestoneLevels.length > 0) {
-							calculationSteps = milestoneLevels.map((item) => `${item.days} (level ${item.level})`).join(" + ");
-							calculationSteps += ` + ${openDaysInput} (nhập vào)`;
-						} else {
-							calculationSteps = `${openDaysInput} (nhập vào)`;
-						}
+						const milestoneLevels = [...currentGameData.levelToOpenDays]
+							.filter((item) => item.level >= 129 && item.level < level)
+							.sort((a, b) => a.level - b.level);
+						const parts = milestoneLevels.map((item) => `${item.days} (cấp ${item.level})`);
+						parts.push(`${parseInt(openDaysInput)} (nhập vào)`);
+						breakdown = parts.join(" + ");
 					}
-
-					resultElement.innerHTML = `
-						<table class="table border shadow-sm mb-3" style="border-collapse: collapse; background-color: #e7f8ff;">
-							<tbody>
-								<tr>
-									<td class="fw-bold text-start" style="width: 40%; border: none;">Level</td>
-									<td class="text-start" style="border: none;">${level}</td>
-								</tr>
-								<tr>
-									<td class="fw-bold text-start" style="border: none;">Timeframe</td>
-									<td class="text-start" style="border: none;">${timeframeDays}</td>
-								</tr>
-								<tr>
-									<td class="fw-bold text-start" style="border: none;">Đã Mở Cấp</td>
-									<td class="text-start" style="border: none;">
-										${openDays} ${level >= 139 ? `= ${calculationSteps}` : ""}
-									</td>
-								</tr>
-							</tbody>
-						</table>
-					`;
 				} else {
 					timeframeDays = parseInt(timeframeInput);
 					if (isNaN(timeframeDays) || timeframeDays < 0) {
-						showError("Số ngày timeframe phải là số dương!");
+						showError("Timeframe phải là số không âm");
 						return;
 					}
 					openDays = parseInt(openDaysInput);
 					if (isNaN(openDays) || openDays < 0) {
-						showError("Số ngày đã mở cấp phải là số dương!");
+						showError("Ngày đã mở cấp phải là số không âm");
 						return;
 					}
 				}
@@ -891,46 +2002,72 @@
 				const totalDaysToSubtract = timeframeDays + openDays;
 				const calculatedDate = new Date(inputDate);
 				calculatedDate.setDate(inputDate.getDate() - totalDaysToSubtract + 2);
-				calculatedDate.setHours(4, 0, 0, 0); // Sử dụng UTC để đảm bảo múi giờ
+				calculatedDate.setHours(4, 0, 0, 0);
 
 				const timestamp = Math.floor(calculatedDate.getTime() / 1000);
-				const formattedDate = calculatedDate.toLocaleString("vi-VN");
+				const formattedDate = formatDateTimeVN(calculatedDate);
+				const gameName = currentGameData.name || "";
+				const sealLabel = useLevelLookup ? "cấp" : "ngày";
+				const sealValue = useLevelLookup ? level : timeframeDays;
 
-				resultElement.innerHTML += `
-					<table class="table border shadow-sm mt-3" style="border-collapse: collapse;">
-						<tbody>
-							<tr>
-								<td class="fw-bold text-start" style="width: 30%; border: none;">Timestamp</td>
-								<td class="text-start align-middle" style="border: none;">
-									<div class="d-flex align-items-center">
-										<span>${timestamp}</span>
-										<button class="btn btn-sm btn-outline-primary ms-2 py-0 px-2 border-0" style="opacity: 0.7; transition: all 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'" onclick="const btn = this; navigator.clipboard.writeText('${timestamp}').then(() => { const icon = btn.querySelector('i'); const originalIcon = icon.className; icon.className = 'bi bi-check text-success'; setTimeout(() => { icon.className = originalIcon; }, 1000); }); return false;">
-											<i class="bi bi-clipboard"></i>
-										</button>
-									</div>
-								</td>
-							</tr>
-							<tr>
-								<td class="fw-bold text-start" style="border: none;">Ngày giờ</td>
-								<td class="text-start" style="border: none;">${formattedDate}</td>
-							</tr>
-							<tr>
-								<td class="fw-bold text-start" style="border: none;">Tổng số ngày</td>
-								<td class="text-start" style="border: none;">${totalDaysToSubtract} ngày (${timeframeDays} timeframe + ${openDays} mở cấp)</td>
-							</tr>
-						</tbody>
-					</table>
+				const rows = [];
+				if (useLevelLookup) rows.push(["Cấp", `${level} · ${escapeHtml(gameName)}`, ""]);
+				rows.push(["Timeframe", `${timeframeDays} ngày`, ""]);
+				rows.push(["Đã mở cấp", `${openDays} ngày`, breakdown]);
+				rows.push(["Tổng", `${totalDaysToSubtract} ngày`, `${timeframeDays} timeframe + ${openDays} mở cấp`]);
+
+				const rowsHtml = rows
+					.map(([term, value, sub]) => `<div><dt>${term}</dt><dd>${value}${sub ? `<span class="row-sub">${sub}</span>` : ""}</dd></div>`)
+					.join("");
+
+				resultElement.classList.add("has-result");
+				resultElement.innerHTML = `
+					<div class="result-body">
+						<div class="result-main">
+							<div class="result-figure">
+								<p class="result-kicker">Timestamp</p>
+								<div class="result-ts">
+									<span>${timestamp}</span>
+									<button type="button" class="icon-btn copy-btn" aria-label="Sao chép timestamp" title="Sao chép">
+										<i class="bi bi-clipboard"></i>
+									</button>
+								</div>
+								<p class="result-date">${formattedDate}</p>
+							</div>
+							<div class="seal" aria-hidden="true"><span>${sealLabel}</span><b>${sealValue}</b></div>
+						</div>
+						<dl class="result-rows">${rowsHtml}</dl>
+					</div>
 				`;
+
+				const copyBtn = resultElement.querySelector(".copy-btn");
+				copyBtn?.addEventListener("click", async () => {
+					try {
+						await copyText(String(timestamp));
+						copyBtn.classList.add("is-done");
+						copyBtn.innerHTML = `<i class="bi bi-check2"></i>`;
+						setTimeout(() => {
+							copyBtn.classList.remove("is-done");
+							copyBtn.innerHTML = `<i class="bi bi-clipboard"></i>`;
+						}, 1400);
+					} catch (error) {
+						console.error("Không sao chép được:", error);
+					}
+				});
+
+				updateScaleActive();
 			}
 
-			// Xử lý sự kiện click nút xem thông tin game
-			document.getElementById("viewGameInfo").addEventListener("click", function () {
-				const gameInfoTableBody = document.getElementById("gameInfoTableBody");
-				const gameSelect = document.getElementById("gameSelect");
-				const gameId = gameSelect.value;
+			// ==================== Sự kiện ====================
+
+			function showGameInfo() {
+				const tbody = $("gameInfoTableBody");
+				const note = $("gameInfoNote");
+				const gameId = $("gameSelect").value;
+				note.classList.add("d-none");
+				note.textContent = "";
 
 				try {
-					// Kiểm tra xem gameData đã được tải chưa
 					if (!gameData || Object.keys(gameData).length === 0) {
 						throw new Error("Dữ liệu game chưa được tải");
 					}
@@ -940,111 +2077,121 @@
 						throw new Error("Không tìm thấy thông tin game");
 					}
 
-					if (!selectedGame.levelToOpenDays || selectedGame.levelToOpenDays.length === 0) {
-						gameInfoTableBody.innerHTML = '<tr><td colspan="2" class="text-center">Không có dữ liệu mở cấp</td></tr>';
-						return;
+					$("gameInfoModalLabel").textContent = `Thông tin mở cấp · ${selectedGame.name}`;
+
+					const updated = formatLastUpdate(selectedGame.lastUpdate);
+					if (updated) {
+						note.textContent = `Dữ liệu cập nhật ${updated}`;
+						note.classList.remove("d-none");
 					}
 
-					const updateDate = selectedGame.lastUpdate || "Không xác định";
-					document.getElementById("gameInfoModalLabel").textContent = `Thông tin mở cấp - ${selectedGame.name}`;
+					if (!selectedGame.levelToOpenDays || selectedGame.levelToOpenDays.length === 0) {
+						tbody.innerHTML = `<tr><td colspan="2" class="table-empty">Không có dữ liệu mở cấp</td></tr>`;
+					} else {
+						tbody.innerHTML = selectedGame.levelToOpenDays
+							.map((item) => `<tr><td>${item.level}</td><td>${item.days} ngày</td></tr>`)
+							.join("");
+					}
 
-					gameInfoTableBody.innerHTML = `
-            <tr class="table-active">
-                <th>Cấp độ</th>
-                <th>Thời gian mở</th>
-            </tr>
-        `;
-
-					selectedGame.levelToOpenDays.forEach((item) => {
-						const row = document.createElement("tr");
-						row.innerHTML = `
-                <td><strong>${item.level}</strong></td>
-                <td>${item.days} ngày</td>
-            `;
-						gameInfoTableBody.appendChild(row);
-					});
-
-					const modal = new bootstrap.Modal(document.getElementById("gameInfoModal"));
-					modal.show();
+					bootstrap.Modal.getOrCreateInstance($("gameInfoModal")).show();
 				} catch (error) {
 					console.error("Lỗi khi hiển thị thông tin game:", error);
-					showError("Đã xảy ra lỗi khi hiển thị thông tin mở cấp. Vui lòng thử lại sau.");
+					showError("Không hiển thị được thông tin mở cấp. Vui lòng thử lại sau.");
 				}
-			});
+			}
 
-			// Xử lý sự kiện click vào timeline mẫu
-			document.getElementById("timeframeSampleList").addEventListener("click", function (e) {
+			$("timeframeSampleList").addEventListener("click", function (e) {
 				if (e.target.closest(".tf-edit") || e.target.closest(".tf-delete")) return;
 				const item = e.target.closest("[data-days]");
 				if (!item) return;
-				e.preventDefault();
+
 				const days = item.getAttribute("data-days");
 				const dayType = item.getAttribute("data-day-type");
 				const gameIndex = item.getAttribute("data-game-index");
 
-				// Cập nhật giá trị các trường
-				document.getElementById("timeframeDays").value = days;
-				document.getElementById("openDays").value = dayType;
+				if (!$("useLevelLookup").checked) {
+					$("useLevelLookup").checked = true;
+					syncMode();
+				}
 
-				// Chọn game tương ứng nếu có chỉ định gameIndex
+				$("timeframeDays").value = days;
+				$("openDays").value = dayType;
+
 				if (gameIndex !== null) {
-					const gameSelect = document.getElementById("gameSelect");
+					const gameSelect = $("gameSelect");
 					if (gameSelect && gameSelect.options[gameIndex]) {
 						gameSelect.selectedIndex = gameIndex;
-						// Kích hoạt sự kiện change để cập nhật dữ liệu game
-						const event = new Event("change");
-						gameSelect.dispatchEvent(event);
+						gameSelect.dispatchEvent(new Event("change"));
 					}
 				}
 
-				// Kích hoạt sự kiện input để cập nhật giao diện
-				document.getElementById("timeframeDays").dispatchEvent(new Event("input"));
-				document.getElementById("openDays").dispatchEvent(new Event("change"));
+				$("timeframeDays").dispatchEvent(new Event("input"));
+				$("openDays").dispatchEvent(new Event("change"));
 
 				calculateTimestamp();
 			});
 
-			// Hàm đặt ngày về thứ 7 của tuần hiện tại
-			function setSuggestedDate() {
-				const today = new Date();
-				const vietnamTime = new Date(today.getTime() + 7 * 60 * 60 * 1000);
-				const dayOfWeek = vietnamTime.getUTCDay(); // 0=CN, 6=Thứ 7
-				const daysToSaturday = (6 - dayOfWeek + 7) % 7;
-				const saturday = new Date(vietnamTime);
-				saturday.setUTCDate(vietnamTime.getUTCDate() + daysToSaturday);
-				document.getElementById("inputDate").value = saturday.toISOString().split("T")[0];
-			}
-
-			// Cập nhật hiển thị ngày thứ 7 gợi ý
-			function updateSuggestedSaturday() {
+			// Thứ 7 của tuần hiện tại (giờ Việt Nam)
+			function getUpcomingSaturday() {
 				const today = new Date();
 				const vietnamTime = new Date(today.getTime() + 7 * 60 * 60 * 1000);
 				const dayOfWeek = vietnamTime.getUTCDay();
 				const daysToSaturday = (6 - dayOfWeek + 7) % 7;
 				const saturday = new Date(vietnamTime);
 				saturday.setUTCDate(vietnamTime.getUTCDate() + daysToSaturday);
-				document.getElementById("suggestedSaturday").textContent = `Thứ 7, ${saturday.toISOString().split("T")[0]}`;
+				return saturday;
 			}
 
-			// Khởi tạo khi trang tải
+			function setSuggestedDate() {
+				$("inputDate").value = getUpcomingSaturday().toISOString().split("T")[0];
+			}
+
+			function updateSuggestedSaturday() {
+				const saturday = getUpcomingSaturday();
+				$("suggestedSaturday").textContent = `Dùng thứ bảy, ${pad2(saturday.getUTCDate())}/${pad2(saturday.getUTCMonth() + 1)}/${saturday.getUTCFullYear()}`;
+			}
+
+			// Gắn sự kiện
+			$("authBtn").addEventListener("click", handleAuthClick);
+			$("addTimeframeBtn").addEventListener("click", () => openTimeframeEditor());
+			$("viewGameInfo").addEventListener("click", showGameInfo);
+			$("calcBtn").addEventListener("click", calculateTimestamp);
+			$("calcForm").addEventListener("submit", function (e) {
+				e.preventDefault();
+				calculateTimestamp();
+			});
+			$("useLevelLookup").addEventListener("change", function () {
+				syncMode();
+				updateScaleActive();
+			});
+			$("timeframeDays").addEventListener("input", updateScaleActive);
+			$("suggestedSaturday").addEventListener("click", function (e) {
+				e.preventDefault();
+				setSuggestedDate();
+			});
+
+			// ==================== Khởi tạo ====================
+
 			document.addEventListener("DOMContentLoaded", async function () {
-				// Lấy ngày today với múi giờ Việt Nam (UTC+7)
 				const today = new Date();
 				const vietnamTime = new Date(today.getTime() + 7 * 60 * 60 * 1000);
-				const todayStr = vietnamTime.toISOString().split("T")[0];
-				document.getElementById("inputDate").value = todayStr;
+				$("inputDate").value = vietnamTime.toISOString().split("T")[0];
+
 				updateSuggestedSaturday();
-				// Danh sách timeframe mẫu được tải bởi auth.onAuthStateChanged
+				syncMode();
 
 				try {
-					// Tải và cập nhật dữ liệu
 					gameData = await updateLevelsFromTabFiles();
 					currentGameData = gameData[Object.keys(gameData)[0]];
 					updateGameSelect();
+					renderLevelScale();
 				} catch (error) {
-					await loadGameData(); // Fallback nếu cập nhật thất bại
+					await loadGameData();
 				}
 			});
+
+
+
 		</script>
 	</body>
 </html>
