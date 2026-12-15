@@ -607,7 +607,7 @@ function addEmbedField() {
 	const fieldCount = fieldsContainer.children.length + 1;
 
 	const fieldDiv = document.createElement("div");
-	fieldDiv.className = "embed-field mb-3 p-2 border rounded";
+	fieldDiv.className = "embed-field mb-3";
 	fieldDiv.innerHTML = `
                 <div class="d-flex justify-content-between mb-2">
                     <h6>Trường ${fieldCount}</h6>
@@ -744,6 +744,8 @@ async function sendEmbedMessage() {
 			document.getElementById("embedTitle").value = "";
 			document.getElementById("embedDescription").value = "";
 			document.getElementById("embedColorPicker").value = "#5865F2";
+			document.getElementById("embedColor").value = "5865F2";
+			document.getElementById("embedFields").style.setProperty("--embed-color", "#5865f2");
 			document.getElementById("embedFooter").value = "";
 			// Giữ lại 1 trường trống
 			const fieldsContainer = document.getElementById("embedFields");
@@ -994,6 +996,7 @@ document.addEventListener("DOMContentLoaded", function () {
 	document.getElementById("embedColorPicker").addEventListener("change", function () {
 		const color = this.value.substring(1); // Loại bỏ ký tự #
 		document.getElementById("embedColor").value = color.toUpperCase();
+		document.getElementById("embedFields").style.setProperty("--embed-color", this.value);
 	});
 });
 

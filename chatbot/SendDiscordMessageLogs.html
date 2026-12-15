@@ -10,52 +10,60 @@
 		<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 		<style>
 			@media (max-width: 575.98px) {
-				.container { margin-top: 10px; }
-				.display-5 { font-size: 1.5rem; }
-				#logsTable { font-size: 0.8rem; }
-				#logsTable .btn-sm { padding: 0.2rem 0.4rem; font-size: 0.7rem; }
-				.card-header { flex-direction: column; gap: 0.5rem; align-items: stretch !important; }
-				.card-header > div { display: flex; gap: 0.5rem; }
+				#logsTable { font-size: 13px; }
+				#logsTable .btn-sm { padding: 3px 6px; font-size: 11px; }
+				.card-header { flex-direction: column; gap: 8px; align-items: stretch !important; }
+				.card-header > div { display: flex; gap: 8px; }
 				.card-header > div .btn { flex: 1; }
 				.pagination { flex-wrap: wrap; }
 			}
-
 		</style>
 	</head>
 	<body>
-		<div class="container-fluid">
-			<div class="text-center mb-4">
-				<h1 class="display-5 fw-bold text-gradient mb-3 mt-4">Nhật Ký Hoạt Động</h1>
-				<p class="text-muted fs-5">Xem lịch sử gửi tin nhắn qua Webhook Discord</p>
-				<div class="d-flex flex-wrap justify-content-end align-items-center gap-2 mb-2">
-					<div id="userInfo" class="d-flex flex-wrap justify-content-center justify-content-sm-end align-items-center gap-2">
-						<span id="userEmail" class="text-truncate" style="max-width: 200px"></span>
-						<div class="d-flex gap-2">
-							<a href="SendDiscordMessage.html" class="btn btn-sm btn-outline-primary">
-								<i class="fas fa-arrow-left d-none d-sm-inline me-1"></i>
-								<span>Quay lại</span>
-							</a>
-							<button class="btn btn-sm btn-outline-danger" onclick="signOut()">
-								<i class="fas fa-sign-out-alt d-none d-sm-inline me-1"></i>
-								<span>Đăng xuất</span>
-							</button>
+		<div class="container-fluid dashboard-shell">
+			<aside class="dashboard-sidebar">
+				<div class="sidebar-head">
+					<div class="sidebar-brand">Chatbot</div>
+					<button type="button" class="sidebar-toggle" aria-label="Thu gọn thanh bên" aria-expanded="true" title="Thu gọn thanh bên">
+						<i class="fas fa-angles-left" aria-hidden="true"></i>
+					</button>
+				</div>
+				<nav class="sidebar-nav" aria-label="Điều hướng chính">
+					<a class="sidebar-link" href="SendDiscordMessage.html"><i class="fas fa-paper-plane"></i><span>Gửi tin nhắn Discord</span></a>
+					<a class="sidebar-link" href="ManageWebhook.html"><i class="fas fa-link"></i><span>Quản lý webhook</span></a>
+					<a class="sidebar-link active" aria-current="page" href="SendDiscordMessageLogs.html"><i class="fas fa-history"></i><span>Nhật ký</span></a>
+					<a class="sidebar-link" href="ManageTelegram.html"><i class="fas fa-robot"></i><span>Quản lý Telegram</span></a>
+					<a class="sidebar-link" href="SendTelegramMessage.html"><i class="fab fa-telegram-plane"></i><span>Gửi tin nhắn Telegram</span></a>
+					<div class="sidebar-divider"></div>
+					<a class="sidebar-link" href="../index.html"><i class="fas fa-home"></i><span>Trang chủ</span></a>
+				</nav>
+				<div id="userInfo" class="sidebar-user">
+					<span id="userEmail" class="text-truncate"></span>
+					<button class="btn btn-sm btn-quiet-danger sidebar-signout" onclick="signOut()"><i class="fas fa-sign-out-alt"></i><span>Đăng xuất</span></button>
+				</div>
+			</aside>
+
+			<main class="dashboard-main">
+				<div class="dashboard-content">
+					<div class="page-header">
+						<div>
+							<h1 class="page-title">Nhật ký hoạt động</h1>
+							<p class="page-subtitle">Xem lịch sử gửi tin nhắn qua webhook Discord</p>
 						</div>
 					</div>
-				</div>
-			</div>
 
-			<div class="card mt-4">
+			<div class="card">
 				<div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-					<span>Nhật Ký Hoạt Động</span>
+					<span>Nhật ký hoạt động</span>
 					<div class="d-flex gap-2">
-						<button class="btn btn-sm btn-danger" onclick="downloadLogs()"><i class="fas fa-download"></i> <span class="d-none d-sm-inline">Tải log</span></button>
-						<button class="btn btn-sm btn-danger" onclick="deleteLogs()"><i class="fas fa-trash"></i> <span class="d-none d-sm-inline">Xóa tất cả</span></button>
+						<button class="btn btn-sm btn-secondary" onclick="downloadLogs()"><i class="fas fa-download"></i><span class="d-none d-sm-inline">Tải log</span></button>
+						<button class="btn btn-sm btn-quiet-danger" onclick="deleteLogs()"><i class="fas fa-trash"></i><span class="d-none d-sm-inline">Xóa tất cả</span></button>
 					</div>
 				</div>
 				<div class="card-body p-0">
 					<div class="table-responsive">
 						<table id="logsTable" class="table table-striped table-hover mb-0">
-							<thead class="table-dark">
+							<thead>
 								<tr>
 									<th class="text-center d-none d-sm-table-cell" style="width: 5%;">STT</th>
 									<th class="d-none d-md-table-cell" style="width: 15%;">Thời gian</th>
@@ -76,6 +84,9 @@
 				</div>
 				<div id="pagination" class="pb-3"></div>
 			</div>
+				</div>
+			</main>
+		</div>
 
 			<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 			<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
@@ -86,10 +97,10 @@
 				const VERSION = new Date().getTime();
 				document.write(`<link rel="stylesheet" href="css/style.css?v=${VERSION}" />`);
 				document.write(`
+					<script src="js/sidebar.js?v=${VERSION}"><\/script>
 					<script src="../js/firebase-config.js?v=${VERSION}"><\/script>
 					<script src="js/logs.js?v=${VERSION}"><\/script>
 				`);
 			</script>
-		</div>
 	</body>
 </html>

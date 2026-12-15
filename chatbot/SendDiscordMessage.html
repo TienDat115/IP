@@ -10,185 +10,194 @@
 		<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	</head>
 	<body>
-		<div class="container">
-			<div class="text-center mb-4">
-				<h1 class="display-5 fw-bold text-gradient mb-3">Gửi Tin Nhắn Discord</h1>
-				<p class="text-muted fs-5">Công cụ gửi tin nhắn qua Webhook Discord</p>
-				<div class="d-flex flex-column flex-sm-row justify-content-end align-items-center gap-2 mb-2">
-					<div id="userInfo" class="d-flex flex-wrap justify-content-center justify-content-sm-end align-items-center gap-2">
-						<span id="userEmail" class="text-truncate" style="max-width: 200px"></span>
-						<div class="d-flex gap-2">
-							<a href="../index.html" class="btn btn-sm btn-outline-primary">
-								<i class="fas fa-arrow-left d-none d-sm-inline me-1"></i>
-								<span>Quay lại</span>
-							</a>
-							<a href="ManageWebhook.html" class="btn btn-sm btn-outline-warning">
-								<i class="fas fa-cog d-none d-sm-inline me-1"></i>
-								<span>Quản lý</span>
-							</a>
-							<button class="btn btn-sm btn-outline-danger" onclick="signOut()">
-								<i class="fas fa-sign-out-alt d-none d-sm-inline me-1"></i>
-								<span>Đăng xuất</span>
-							</button>
-						</div>
-					</div>
+		<div class="container dashboard-shell">
+			<aside class="dashboard-sidebar">
+				<div class="sidebar-head">
+					<div class="sidebar-brand">Chatbot</div>
+					<button type="button" class="sidebar-toggle" aria-label="Thu gọn thanh bên" aria-expanded="true" title="Thu gọn thanh bên">
+						<i class="fas fa-angles-left" aria-hidden="true"></i>
+					</button>
 				</div>
-			</div>
-
-			<div class="card mb-4">
-				<div class="card-header">Cấu Hình Webhook</div>
-				<div class="card-body">
-					<div class="mb-3">
-						<label class="form-label">Chọn Webhook:</label>
-						<select id="webhookSelect" class="form-select d-none" disabled>
-							<option value="">Đang tải danh sách webhook...</option>
-						</select>
-						<div class="d-flex align-items-start gap-2">
-							<div id="customWebhookDropdown" class="webhook-dropdown">
-								<button type="button" id="webhookDropdownBtn" class="webhook-dropdown-toggle" onclick="toggleWebhookDropdown()" disabled>
-									<span id="webhookDropdownText">Đang tải danh sách webhook...</span>
-									<i class="fas fa-chevron-down"></i>
-								</button>
-								<div id="webhookDropdownMenu" class="webhook-dropdown-menu"></div>
-							</div>
-							<button type="button" id="recentWebhookBtn" class="btn btn-sm btn-outline-secondary" onclick="showRecentWebhooks()" title="Webhook gần đây" disabled style="flex-shrink: 0; height: 38px; width: 38px; display: flex; align-items: center; justify-content: center;">
-								<i class="fas fa-history"></i>
-							</button>
-						</div>
-					</div>
-					<div class="row g-3 mb-3">
-						<div class="col-12 col-sm-6">
-							<label for="customUsername" class="form-label">Tùy chỉnh tên người gửi <span class="text-muted">(tùy chọn)</span>:</label>
-							<input type="text" id="customUsername" class="form-control" placeholder="Để trống để sử dụng tên mặc định" />
-						</div>
-						<div class="col-12 col-sm-6">
-							<label for="avatarUrl" class="form-label">Avatar URL <span class="text-muted">(tùy chọn)</span>:</label>
-							<div class="input-group">
-								<input type="text" id="avatarUrl" class="form-control" placeholder="URL hình đại diện" />
-								<button class="btn btn-outline-secondary" type="button" onclick="previewAvatar()">
-									<i class="fas fa-eye"></i>
-								</button>
-							</div>
-							<small class="text-muted">Nhập URL hình ảnh hợp lệ</small>
-						</div>
-					</div>
+				<nav class="sidebar-nav" aria-label="Điều hướng chính">
+					<a class="sidebar-link active" aria-current="page" href="SendDiscordMessage.html"><i class="fas fa-paper-plane"></i><span>Gửi tin nhắn Discord</span></a>
+					<a class="sidebar-link" href="ManageWebhook.html"><i class="fas fa-link"></i><span>Quản lý webhook</span></a>
+					<a class="sidebar-link" href="SendDiscordMessageLogs.html"><i class="fas fa-history"></i><span>Nhật ký</span></a>
+					<a class="sidebar-link" href="ManageTelegram.html"><i class="fas fa-robot"></i><span>Quản lý Telegram</span></a>
+					<a class="sidebar-link" href="SendTelegramMessage.html"><i class="fab fa-telegram-plane"></i><span>Gửi tin nhắn Telegram</span></a>
+					<div class="sidebar-divider"></div>
+					<a class="sidebar-link" href="../index.html"><i class="fas fa-home"></i><span>Trang chủ</span></a>
+				</nav>
+				<div id="userInfo" class="sidebar-user">
+					<span id="userEmail" class="text-truncate"></span>
+					<button class="btn btn-sm btn-quiet-danger sidebar-signout" onclick="signOut()"><i class="fas fa-sign-out-alt"></i><span>Đăng xuất</span></button>
 				</div>
-			</div>
+			</aside>
 
-			<div class="card mb-4">
-				<div class="card-header">Nội Dung Tin Nhắn</div>
-				<div class="card-body">
-					<ul class="nav nav-tabs mb-3" id="messageTabs" role="tablist">
-						<li class="nav-item" role="presentation">
-							<button class="nav-link active" id="message-tab" data-bs-toggle="tab" data-bs-target="#message" type="button" role="tab">Tin Nhắn</button>
-						</li>
-						<li class="nav-item" role="presentation">
-							<button class="nav-link" id="embed-tab" data-bs-toggle="tab" data-bs-target="#embed" type="button" role="tab">Tin Nhúng</button>
-						</li>
-					</ul>
+			<main class="dashboard-main">
+				<div class="dashboard-content">
+					<div class="page-header">
+						<div>
+							<h1 class="page-title">Gửi tin nhắn Discord</h1>
+							<p class="page-subtitle">Soạn và gửi tới kênh qua webhook đã chọn</p>
+						</div>
+					</div>
 
-					<div class="tab-content" id="messageTabsContent">
-						<!-- Tab Tin Nhắn (gộp văn bản và file) -->
-						<div class="tab-pane fade show active" id="message" role="tabpanel">
-							<div class="mb-3">
-								<label class="form-label">Nội dung tin nhắn:</label>
-								<div class="d-flex justify-content-between align-items-center mb-2">
-									<select id="templateSelect" class="form-select form-select-sm flex-grow-1" style="max-width: 220px; min-width: 150px; padding: 8px 12px; border: 1px solid #ced4da; border-radius: 6px; background-color: #fff; color: #495057; font-size: 14px; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); cursor: pointer; outline: none" onchange="applyTemplate(this.value)">
-										<option value="">-- Chọn mẫu tin nhắn --</option>
+					<div class="send-grid">
+						<div class="card send-config-card">
+							<div class="card-header">Cấu hình webhook</div>
+							<div class="card-body">
+								<div class="mb-3">
+									<label class="form-label">Chọn webhook</label>
+									<select id="webhookSelect" class="form-select d-none" disabled>
+										<option value="">Đang tải danh sách webhook...</option>
 									</select>
-									<div class="d-flex flex-nowrap gap-2">
-										<a href="SendDiscordMessageLogs.html" class="btn btn-sm btn-outline-info" title="Xem nhật ký hoạt động">
+									<div class="d-flex align-items-start gap-2">
+										<div id="customWebhookDropdown" class="webhook-dropdown">
+											<button type="button" id="webhookDropdownBtn" class="webhook-dropdown-toggle" onclick="toggleWebhookDropdown()" disabled>
+												<span id="webhookDropdownText">Đang tải danh sách webhook...</span>
+												<i class="fas fa-chevron-down"></i>
+											</button>
+											<div id="webhookDropdownMenu" class="webhook-dropdown-menu"></div>
+										</div>
+										<button type="button" id="recentWebhookBtn" class="btn btn-secondary" onclick="showRecentWebhooks()" title="Webhook gần đây" disabled>
 											<i class="fas fa-history"></i>
-											<span class="d-none d-sm-inline ms-1">Nhật ký</span>
-										</a>
-										<button type="button" class="btn btn-sm btn-outline-secondary" onclick="loadDraft()" title="Tải bản nháp">
-											<i class="fas fa-upload"></i>
-											<span class="d-none d-sm-inline ms-1">Tải bản nháp</span>
-										</button>
-										<button type="button" class="btn btn-sm btn-outline-primary" onclick="saveDraft()" title="Lưu bản nháp">
-											<i class="far fa-save"></i>
-											<span class="d-none d-sm-inline ms-1">Lưu bản nháp</span>
 										</button>
 									</div>
 								</div>
-								<div class="d-flex justify-content-end align-items-center mt-1 mb-1">
-									<small id="charCount" class="text-muted">0 / 2000</small>
+								<div class="mb-3">
+									<label for="customUsername" class="form-label">Tên người gửi <span class="text-muted">(tùy chọn)</span></label>
+									<input type="text" id="customUsername" class="form-control" placeholder="Để trống để dùng tên mặc định" />
 								</div>
-								<textarea class="form-control" id="messageText" rows="10" placeholder="Nhập nội dung tin nhắn..." oninput="updateCharCount(this)"></textarea>
-								<div id="formattingButtons"></div>
-							</div>
-
-							<div class="mb-3">
-								<label class="form-label">File đính kèm (tuỳ chọn):</label>
-								<div id="dropZone" class="border border-2 border-dashed rounded p-4 text-center mb-3" style="cursor: pointer; transition: all 0.3s ease">
-									<i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
-									<p class="mb-2">Kéo thả file vào đây hoặc click để chọn</p>
-									<p class="small text-muted">Hoặc nhấn Ctrl+V để paste hình ảnh từ clipboard</p>
-									<input type="file" class="form-control d-none" id="fileInput" multiple onchange="updateFileList(this)" />
+								<div>
+									<label for="avatarUrl" class="form-label">Avatar URL <span class="text-muted">(tùy chọn)</span></label>
+									<div class="input-group">
+										<input type="text" id="avatarUrl" class="form-control" placeholder="URL hình đại diện" />
+										<button class="btn btn-outline-secondary" type="button" onclick="previewAvatar()">
+											<i class="fas fa-eye"></i>
+										</button>
+									</div>
+									<small class="text-muted">Nhập URL hình ảnh hợp lệ</small>
 								</div>
-								<div class="d-flex justify-content-between align-items-center mt-2">
-									<div id="fileList" class="small text-muted flex-grow-1" style="max-height: 150px; overflow-y: auto">Chưa có file nào được chọn</div>
-									<button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="clearAllFiles()" title="Xóa tất cả file" id="clearFilesBtn" style="display: none">
-										<i class="fas fa-trash"></i>
-										<span class="d-none d-sm-inline ms-1">Xóa tất cả</span>
-									</button>
-								</div>
-							</div>
-
-							<div class="form-check mb-3">
-								<input class="form-check-input" type="checkbox" id="tts" />
-								<label class="form-check-label" for="tts">Đọc to (Text-to-Speech)</label>
-							</div>
-							<div class="d-flex gap-2">
-								<button class="btn btn-primary" onclick="sendMessage()">Gửi Tin Nhắn</button>
-								<button class="btn btn-primary" onclick="scheduleMessage('message')">Hẹn giờ</button>
 							</div>
 						</div>
 
-						<!-- Tab Tin Nhúng -->
-						<div class="tab-pane fade" id="embed" role="tabpanel">
-							<div class="mb-3">
-								<label class="form-label">Tiêu đề:</label>
-								<input type="text" class="form-control" id="embedTitle" placeholder="Nhập tiêu đề" />
-							</div>
-							<div class="mb-3">
-								<label class="form-label">Mô tả:</label>
-								<textarea class="form-control" id="embedDescription" rows="3" placeholder="Nhập mô tả"></textarea>
-							</div>
-							<div class="mb-3">
-								<label class="form-label">Màu sắc:</label>
-								<div class="d-flex gap-2">
-									<input type="color" class="form-control form-control-color" id="embedColorPicker" value="#5865F2" title="Chọn màu" style="height: 38px; padding: 0; cursor: pointer" />
-									<input type="text" class="form-control" id="embedColor" value="5865F2" placeholder="VD: 5865F2 (màu xanh Discord)" readonly />
-								</div>
-							</div>
-							<div id="embedFields">
-								<div class="embed-field mb-3 p-2 border rounded">
-									<div class="d-flex justify-content-between mb-2">
-										<h6>Trường 1</h6>
-										<button class="btn btn-sm btn-danger" onclick="removeEmbedField(this)">Xóa</button>
+						<div class="card send-compose-card">
+							<div class="card-header">Nội dung tin nhắn</div>
+							<div class="card-body">
+								<ul class="nav nav-tabs mb-3" id="messageTabs" role="tablist">
+									<li class="nav-item" role="presentation">
+										<button class="nav-link active" id="message-tab" data-bs-toggle="tab" data-bs-target="#message" type="button" role="tab">Tin nhắn</button>
+									</li>
+									<li class="nav-item" role="presentation">
+										<button class="nav-link" id="embed-tab" data-bs-toggle="tab" data-bs-target="#embed" type="button" role="tab">Tin nhúng</button>
+									</li>
+								</ul>
+
+								<div class="tab-content" id="messageTabsContent">
+									<!-- Tab Tin nhắn (gộp văn bản và file) -->
+									<div class="tab-pane fade show active" id="message" role="tabpanel">
+										<div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+											<label class="form-label mb-0" for="messageText">Nội dung tin nhắn</label>
+											<small id="charCount" class="text-muted">0 / 2000</small>
+										</div>
+										<div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+											<select id="templateSelect" class="form-select template-select" onchange="applyTemplate(this.value)">
+												<option value="">Chọn mẫu tin nhắn</option>
+											</select>
+											<div class="d-flex flex-wrap gap-2 ms-auto">
+												<button type="button" class="btn btn-sm btn-secondary" onclick="loadDraft()" title="Tải bản nháp">
+													<i class="fas fa-upload"></i>
+													<span>Tải bản nháp</span>
+												</button>
+												<button type="button" class="btn btn-sm btn-secondary" onclick="saveDraft()" title="Lưu bản nháp">
+													<i class="far fa-save"></i>
+													<span>Lưu bản nháp</span>
+												</button>
+											</div>
+										</div>
+										<div id="formattingButtons" class="mb-2"></div>
+										<textarea class="form-control" id="messageText" rows="10" placeholder="Nhập nội dung tin nhắn" oninput="updateCharCount(this)"></textarea>
+
+										<div class="mt-3">
+											<label class="form-label">File đính kèm <span class="text-muted">(tùy chọn)</span></label>
+											<div id="dropZone" class="d-flex align-items-center gap-3 p-3 mb-2">
+												<i class="fas fa-cloud-upload-alt dropzone-icon"></i>
+												<div>
+													<p class="mb-1">Kéo thả file vào đây hoặc nhấn để chọn</p>
+													<p class="small text-muted mb-0">Hoặc nhấn Ctrl+V để dán ảnh từ clipboard</p>
+												</div>
+												<input type="file" class="form-control d-none" id="fileInput" multiple onchange="updateFileList(this)" />
+											</div>
+											<div class="d-flex justify-content-between align-items-center">
+												<div id="fileList" class="small text-muted flex-grow-1">Chưa có file nào được chọn</div>
+												<button type="button" class="btn btn-sm btn-quiet-danger ms-2" onclick="clearAllFiles()" title="Xóa tất cả file" id="clearFilesBtn" style="display: none">
+													<i class="fas fa-trash"></i>
+													<span>Xóa tất cả</span>
+												</button>
+											</div>
+										</div>
+
+										<div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+											<div class="form-check mb-0">
+												<input class="form-check-input" type="checkbox" id="tts" />
+												<label class="form-check-label" for="tts">Đọc to (Text-to-Speech)</label>
+											</div>
+											<div class="d-flex gap-2 ms-auto">
+												<button class="btn btn-secondary" onclick="scheduleMessage('message')">Hẹn giờ</button>
+												<button class="btn btn-primary" onclick="sendMessage()">Gửi tin nhắn</button>
+											</div>
+										</div>
 									</div>
-									<input type="text" class="form-control mb-2" placeholder="Tên trường" />
-									<textarea class="form-control mb-2" placeholder="Giá trị"></textarea>
-									<div class="form-check">
-										<input class="form-check-input" type="checkbox" />
-										<label class="form-check-label">Hiển thị cùng dòng</label>
+
+									<!-- Tab Tin nhúng -->
+									<div class="tab-pane fade" id="embed" role="tabpanel">
+										<div class="mb-3">
+											<label class="form-label">Tiêu đề</label>
+											<input type="text" class="form-control" id="embedTitle" placeholder="Tiêu đề" />
+										</div>
+										<div class="mb-3">
+											<label class="form-label">Mô tả</label>
+											<textarea class="form-control" id="embedDescription" rows="3" placeholder="Mô tả"></textarea>
+										</div>
+										<div class="row g-3 mb-3">
+											<div class="col-12 col-md-6">
+												<label class="form-label">Màu sắc</label>
+												<div class="d-flex gap-2">
+													<input type="color" class="form-control form-control-color" id="embedColorPicker" value="#5865F2" title="Chọn màu" />
+													<input type="text" class="form-control" id="embedColor" value="5865F2" placeholder="5865F2" readonly />
+												</div>
+											</div>
+											<div class="col-12 col-md-6">
+												<label class="form-label" for="embedFooter">Chân trang</label>
+												<input type="text" class="form-control" id="embedFooter" placeholder="Chân trang" />
+											</div>
+										</div>
+										<div id="embedFields">
+											<div class="embed-field mb-3">
+												<div class="d-flex justify-content-between mb-2">
+													<h6>Trường 1</h6>
+													<button class="btn btn-sm btn-danger" onclick="removeEmbedField(this)">Xóa</button>
+												</div>
+												<input type="text" class="form-control mb-2" placeholder="Tên trường" />
+												<textarea class="form-control mb-2" placeholder="Giá trị"></textarea>
+												<div class="form-check">
+													<input class="form-check-input" type="checkbox" />
+													<label class="form-check-label">Hiển thị cùng dòng</label>
+												</div>
+											</div>
+										</div>
+										<button class="btn btn-secondary mb-3" onclick="addEmbedField()"><i class="fas fa-plus"></i>Thêm trường</button>
+										<div class="d-flex gap-2 justify-content-end">
+											<button class="btn btn-secondary" onclick="scheduleMessage('embed')">Hẹn giờ</button>
+											<button class="btn btn-primary" onclick="sendEmbedMessage()">Gửi tin nhúng</button>
+										</div>
 									</div>
 								</div>
-							</div>
-							<button class="btn btn-secondary mb-3" onclick="addEmbedField()">+ Thêm Trường</button>
-							<div class="mb-3">
-								<label class="form-label">Chân trang:</label>
-								<input type="text" class="form-control" id="embedFooter" placeholder="Nhập chân trang" />
-							</div>
-							<div class="d-flex gap-2">
-								<button class="btn btn-primary" onclick="sendEmbedMessage()">Gửi Tin Nhúng</button>
-								<button class="btn btn-primary" onclick="scheduleMessage('embed')">Hẹn giờ</button>
 							</div>
 						</div>
 					</div>
 				</div>
-			</div>
+			</main>
 
 			<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 			<!-- Thêm Firebase SDK -->
@@ -203,6 +212,7 @@
 
 				// Thêm các script
 				document.write(`
+					<script src="js/sidebar.js?v=${VERSION}"><\/script>
 					<script src="../js/firebase-config.js?v=${VERSION}"><\/script>
 					<script src="js/script.js?v=${VERSION}"><\/script>
 				`);
