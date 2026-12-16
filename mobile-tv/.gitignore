@@ -1,0 +1,22 @@
+node_modules/
+
+# Gradle / Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+
+# Generated web assets (chạy `npm run sync` để tạo lại)
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+
+# Ký ứng dụng (KHÔNG commit keystore/mật khẩu)
+android/keystore.properties
+android/keystore/
+
+*.log
+
+# APK xuất bản
+dist/

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CinePhim TV</string>
+    <string name="title_activity_main">CinePhim TV</string>
+    <string name="package_name">com.cinephim.tv</string>
+    <string name="custom_url_scheme">com.cinephim.tv</string>
+</resources>

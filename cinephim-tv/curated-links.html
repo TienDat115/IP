@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0c12">
+    <title>Link cố định - CinePhim TV</title>
+    <link rel="stylesheet" href="css/tv.css">
+</head>
+<body data-page="curated">
+    <header id="appHeader"></header>
+
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">Link cố định</h1>
+                <p class="page-sub">Những đường link xem phim hay được chia sẻ kèm ghi chú giờ xem, đồng bộ qua Firebase.</p>
+            </div>
+            <div id="curatedActions"></div>
+        </div>
+
+        <div id="curatedNotice"></div>
+
+        <div class="info-grid" id="curatedList" aria-live="polite"></div>
+    </main>
+
+    <!-- Form thêm / sửa link -->
+    <div class="overlay hidden" id="linkOverlay" aria-hidden="true">
+        <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="linkFormTitle">
+            <button type="button" class="modal-close" id="linkClose" aria-label="Đóng">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+            <div class="modal-head">
+                <p class="eyebrow">Link cố định</p>
+                <h2 id="linkFormTitle">Thêm link cố định</h2>
+                <p class="modal-sub">Nhấn OK vào từng ô để nhập bằng bàn phím ảo. Tiêu đề, nguồn và URL là bắt buộc.</p>
+            </div>
+            <div class="form-grid" style="margin-top: 0.4rem">
+                <label class="field full">
+                    <span class="field-label">Tiêu đề *</span>
+                    <input id="linkTitle" class="tv-input" type="text" readonly data-vk="1" inputmode="none" autocomplete="off"
+                        maxlength="100" placeholder="Ví dụ: Phim hay tổng hợp cuối tuần">
+                </label>
+                <label class="field full">
+                    <span class="field-label">Nguồn *</span>
+                    <input id="linkSource" class="tv-input" type="text" readonly data-vk="1" inputmode="none" autocomplete="off"
+                        maxlength="60" placeholder="Ví dụ: Siêu Tầm Phim">
+                </label>
+                <label class="field full">
+                    <span class="field-label">URL *</span>
+                    <input id="linkUrl" class="tv-input" type="text" readonly data-vk="1" inputmode="none" autocomplete="off"
+                        maxlength="250" placeholder="https://…">
+                </label>
+            </div>
+            <p class="form-error" id="linkError" role="alert"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="linkCancel">Hủy</button>
+                <button type="button" class="btn btn-primary" id="linkSave">Lưu link</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form ghi chú giờ xem -->
+    <div class="overlay hidden" id="timeOverlay" aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="timeTitle">
+            <button type="button" class="modal-close" id="timeClose" aria-label="Đóng">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+            <div class="modal-head">
+                <p class="eyebrow">Ghi chú giờ xem</p>
+                <h2 id="timeTitle">Giờ xem link</h2>
+                <p class="modal-sub" id="timeSub"></p>
+            </div>
+            <label class="field">
+                <span class="field-label">Giờ xem / ghi chú thời gian</span>
+                <input id="timeInput" class="tv-input" type="text" readonly data-vk="1" inputmode="none" autocomplete="off"
+                    maxlength="120" placeholder="Ví dụ: 12:30 hoặc 20:00 tối nay">
+            </label>
+            <p class="form-error" id="timeError" role="alert"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="timeCancel">Hủy</button>
+                <button type="button" class="btn btn-primary" id="timeSave">Lưu giờ xem</button>
+            </div>
+        </div>
+    </div>
+
+    <script defer src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+    <script defer src="js/firebase-config.js"></script>
+    <script defer src="js/config.js"></script>
+    <script defer src="js/store.js"></script>
+    <script defer src="js/nav.js"></script>
+    <script defer src="js/ui.js"></script>
+    <script defer src="js/keyboard.js"></script>
+    <script defer src="js/cards.js"></script>
+    <script defer src="js/curated-links.js"></script>
+</body>
+</html>

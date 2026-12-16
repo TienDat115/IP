@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0c12">
+    <title>Nguồn phim - CinePhim TV</title>
+    <link rel="stylesheet" href="css/tv.css">
+</head>
+<body data-page="sources">
+    <header id="appHeader"></header>
+
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">Nguồn phim</h1>
+                <p class="page-sub">Danh sách nguồn phim / trang xem phim được chia sẻ và đồng bộ qua Firebase.</p>
+            </div>
+            <div id="sourceActions"></div>
+        </div>
+
+        <div id="sourceNotice"></div>
+
+        <div class="info-grid" id="sourceList" aria-live="polite"></div>
+    </main>
+
+    <!-- Form thêm / sửa nguồn -->
+    <div class="overlay hidden" id="sourceOverlay" aria-hidden="true">
+        <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="sourceFormTitle">
+            <button type="button" class="modal-close" id="srcClose" aria-label="Đóng">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+            <div class="modal-head">
+                <p class="eyebrow">Quản lý nguồn phim</p>
+                <h2 id="sourceFormTitle">Thêm nguồn phim</h2>
+                <p class="modal-sub">Nhấn OK vào từng ô để nhập bằng bàn phím ảo. Tên và URL là bắt buộc.</p>
+            </div>
+            <div class="form-grid" style="margin-top: 0.4rem">
+                <label class="field">
+                    <span class="field-label">Tên nguồn *</span>
+                    <input id="srcName" class="tv-input" type="text" readonly data-vk="1" inputmode="none" autocomplete="off"
+                        maxlength="60" placeholder="Ví dụ: NguonC">
+                </label>
+                <label class="field">
+                    <span class="field-label">Tagline</span>
+                    <input id="srcTagline" class="tv-input" type="text" readonly data-vk="1" inputmode="none" autocomplete="off"
+                        maxlength="100" placeholder="Ví dụ: Phim online Việt Nam">
+                </label>
+                <label class="field full">
+                    <span class="field-label">Mô tả</span>
+                    <textarea id="srcDesc" class="tv-input" readonly data-vk="1" inputmode="none" autocomplete="off"
+                        maxlength="300" rows="2" placeholder="Mô tả ngắn về nguồn phim…"></textarea>
+                </label>
+                <label class="field">
+                    <span class="field-label">Trạng thái</span>
+                    <input id="srcStatus" class="tv-input" type="text" readonly data-vk="1" inputmode="none" autocomplete="off"
+                        maxlength="40" placeholder="Ví dụ: Sẵn sàng">
+                </label>
+                <label class="field">
+                    <span class="field-label">Thứ tự hiển thị</span>
+                    <input id="srcOrder" class="tv-input" type="text" readonly data-vk="1" data-vk-mode="num" inputmode="none" autocomplete="off"
+                        maxlength="4" placeholder="0">
+                </label>
+                <label class="field full">
+                    <span class="field-label">URL nguồn *</span>
+                    <input id="srcUrl" class="tv-input" type="text" readonly data-vk="1" inputmode="none" autocomplete="off"
+                        maxlength="200" placeholder="https://…">
+                </label>
+                <div class="field full">
+                    <span class="field-label">Màu nguồn</span>
+                    <div class="chip-select" id="srcColors" data-nav-row="src-colors"></div>
+                </div>
+                <div class="field full">
+                    <span class="field-label">Màu trạng thái</span>
+                    <div class="chip-select" id="srcStatusColors" data-nav-row="src-status-colors"></div>
+                </div>
+            </div>
+            <p class="form-error" id="srcError" role="alert"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="srcCancel">Hủy</button>
+                <button type="button" class="btn btn-primary" id="srcSave">Lưu nguồn phim</button>
+            </div>
+        </div>
+    </div>
+
+    <script defer src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+    <script defer src="js/firebase-config.js"></script>
+    <script defer src="js/config.js"></script>
+    <script defer src="js/store.js"></script>
+    <script defer src="js/nav.js"></script>
+    <script defer src="js/ui.js"></script>
+    <script defer src="js/keyboard.js"></script>
+    <script defer src="js/cards.js"></script>
+    <script defer src="js/sources.js"></script>
+</body>
+</html>

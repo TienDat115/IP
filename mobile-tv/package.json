@@ -1,0 +1,22 @@
+{
+  "name": "cinephim-tv-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CinePhim TV - Android TV app (Capacitor wrapper for the 10-foot web UI)",
+  "scripts": {
+    "sync": "cap sync android",
+    "open": "cap open android",
+    "apk:debug": "cap sync android && cd android && gradlew.bat assembleDebug",
+    "apk:release": "cap sync android && cd android && gradlew.bat assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.4",
+    "@capacitor/app": "6.0.3",
+    "@capacitor/core": "6.2.4",
+    "@capacitor/splash-screen": "6.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "6.2.4"
+  }
+}

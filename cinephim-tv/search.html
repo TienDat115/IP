@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0c12">
+    <title>Tìm kiếm - CinePhim TV</title>
+    <link rel="stylesheet" href="css/tv.css">
+</head>
+<body data-page="search">
+    <header id="appHeader"></header>
+
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">Tìm kiếm</h1>
+                <p class="page-sub">Nhập tên phim bằng bàn phím ảo trên màn hình.</p>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <div class="search-field" id="searchField" role="search">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg>
+                <input id="searchInput" type="text" readonly data-vk="1" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false"
+                    maxlength="80" placeholder="Nhập tên phim cần tìm…" aria-label="Tên phim cần tìm">
+                <button type="button" class="search-clear" id="searchClear" aria-label="Xóa từ khóa" hidden>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
+            <button type="button" class="btn btn-primary" id="searchOpenBtn">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h.01M11 9h.01M15 9h.01M7 13h.01M11 13h.01M15 13h.01M8 16h8"/></svg>
+                <span>Bàn phím</span>
+            </button>
+        </div>
+
+        <div class="chip-row" id="recentRow" hidden></div>
+
+        <div class="chip-row" id="suggestRow">
+            <span class="chip-row-label">Gợi ý:</span>
+            <button type="button" class="chip" data-suggest="Người">Người</button>
+            <button type="button" class="chip" data-suggest="Tình yêu">Tình yêu</button>
+            <button type="button" class="chip" data-suggest="Gia đình">Gia đình</button>
+            <button type="button" class="chip" data-suggest="Học đường">Học đường</button>
+            <button type="button" class="chip" data-suggest="Thám tử">Thám tử</button>
+            <button type="button" class="chip" data-suggest="Chiến tranh">Chiến tranh</button>
+        </div>
+
+        <div class="search-meta" id="searchMeta"></div>
+
+        <div class="movie-grid" id="searchGrid" aria-live="polite"></div>
+
+        <div class="pagination" id="searchPagination" hidden>
+            <button type="button" class="btn btn-secondary" id="searchPrev">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+                <span>Trang trước</span>
+            </button>
+            <span class="page-info" id="searchPageInfo">Trang 1</span>
+            <button type="button" class="btn btn-secondary" id="searchNext">
+                <span>Trang sau</span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+        </div>
+    </main>
+
+    <script defer src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+    <script defer src="js/firebase-config.js"></script>
+    <script defer src="js/config.js"></script>
+    <script defer src="js/store.js"></script>
+    <script defer src="js/nav.js"></script>
+    <script defer src="js/ui.js"></script>
+    <script defer src="js/keyboard.js"></script>
+    <script defer src="js/cards.js"></script>
+    <script defer src="js/search.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "SOURCES": {
+    "nguonc": {
+      "name": "NguonC",
+      "base": "https://phim.nguonc.com/api",
+      "image_cdn": "",
+      "image_field": "thumb_url",
+      "endpoints": {
+        "new": "/films/phim-moi-cap-nhat",
+        "search": "/films/search",
+        "detail": "/film",
+        "category": "/categories",
+        "country": "/countries"
+      }
+    }
+  }
+}

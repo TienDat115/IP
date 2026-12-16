@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0c12">
+    <title>Khám phá - CinePhim TV</title>
+    <link rel="stylesheet" href="css/tv.css">
+</head>
+<body data-page="browse">
+    <header id="appHeader"></header>
+
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title" id="browseTitle">Khám phá</h1>
+                <p class="page-sub">Lọc phim theo thể loại, quốc gia, năm phát hành và loại phim.</p>
+            </div>
+        </div>
+
+        <div class="filter-bar" id="filterBar" role="toolbar" aria-label="Bộ lọc phim"></div>
+
+        <div class="notice hidden" id="noticeBox" role="status"></div>
+
+        <div class="search-meta" id="resultMeta"></div>
+
+        <div class="movie-grid" id="movieGrid" aria-live="polite"></div>
+
+        <div class="pagination" id="pagination">
+            <button type="button" class="btn btn-secondary" id="prevPage"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>Trang trước</span></button>
+            <span class="page-info" id="pageInfo">Trang 1</span>
+            <button type="button" class="btn btn-secondary" id="nextPage"><span>Trang sau</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+    </main>
+
+    <div class="overlay sheet-overlay hidden" id="filterOverlay" aria-hidden="true">
+        <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+            <div class="sheet-head">
+                <div>
+                    <p class="eyebrow">Bộ lọc phim</p>
+                    <h3 id="sheetTitle">Chọn</h3>
+                </div>
+                <button type="button" class="modal-close" id="sheetClose" aria-label="Đóng" style="position: static"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="sheet-body">
+                <div class="sheet-chips" id="sheetChips"></div>
+            </div>
+            <div class="sheet-foot">
+                <button type="button" class="btn btn-ghost btn-sm" id="sheetClear"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Bỏ chọn mục này</span></button>
+                <div class="sheet-foot-right">
+                    <button type="button" class="btn btn-secondary" id="sheetCancel">Hủy</button>
+                    <button type="button" class="btn btn-primary" id="sheetApply"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span>Áp dụng</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script defer src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+    <script defer src="js/firebase-config.js"></script>
+    <script defer src="js/config.js"></script>
+    <script defer src="js/store.js"></script>
+    <script defer src="js/nav.js"></script>
+    <script defer src="js/ui.js"></script>
+    <script defer src="js/keyboard.js"></script>
+    <script defer src="js/cards.js"></script>
+    <script defer src="js/browse.js"></script>
+</body>
+</html>

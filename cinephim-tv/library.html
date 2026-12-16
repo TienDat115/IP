@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0c12">
+    <title>Thư viện - CinePhim TV</title>
+    <link rel="stylesheet" href="css/tv.css">
+</head>
+<body data-page="library">
+    <header id="appHeader"></header>
+
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">Thư viện của tôi</h1>
+                <p class="page-sub">Nơi lưu phim đang xem dở, yêu thích, đã ghim và ghi chú thời gian.</p>
+            </div>
+        </div>
+
+        <div class="tabs" id="libraryTabs" role="tablist" aria-label="Thư viện" data-nav-row="library-tabs">
+            <button type="button" class="tab-btn" data-tab="history" role="tab" aria-selected="false">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <span>Xem tiếp</span>
+                <span class="tab-count" data-count="history">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="favorites" role="tab" aria-selected="false">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5 4.3 13a5.2 5.2 0 0 1 7.4-7.3l.3.3.3-.3a5.2 5.2 0 0 1 7.4 7.3z"/></svg>
+                <span>Yêu thích</span>
+                <span class="tab-count" data-count="favorites">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="pinned" role="tab" aria-selected="false">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>
+                <span>Đã ghim</span>
+                <span class="tab-count" data-count="pinned">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="notes" role="tab" aria-selected="false">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 15h7"/></svg>
+                <span>Ghi chú</span>
+                <span class="tab-count" data-count="notes">0</span>
+            </button>
+        </div>
+
+        <div class="sync-bar" id="syncBar"></div>
+
+        <div id="libraryContent" aria-live="polite"></div>
+    </main>
+
+    <!-- Sửa ghi chú -->
+    <div class="overlay hidden" id="noteEditOverlay" aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="noteEditTitle">
+            <button type="button" class="modal-close" id="noteEditClose" aria-label="Đóng">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+            <div class="modal-head">
+                <p class="eyebrow">Ghi chú thời gian</p>
+                <h2 id="noteEditTitle">Sửa ghi chú</h2>
+                <p class="modal-sub" id="noteEditSub"></p>
+            </div>
+            <label class="field">
+                <span class="field-label">Tập đang xem (ví dụ: 5 hoặc 12)</span>
+                <input id="editNoteEpisode" class="tv-input" type="text" readonly data-vk="1" inputmode="none" autocomplete="off"
+                    maxlength="20" placeholder="Nhập số tập hoặc tên tập…">
+            </label>
+            <label class="field">
+                <span class="field-label">Ghi chú thời gian / nội dung</span>
+                <textarea id="editNoteText" class="tv-input" readonly data-vk="1" inputmode="none" autocomplete="off"
+                    maxlength="500" rows="3" placeholder="Ví dụ: Tập 5 - 12:30 là đoạn hay nhất…"></textarea>
+            </label>
+            <p class="form-error" id="editNoteError" role="alert"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="editNoteCancel">Hủy</button>
+                <button type="button" class="btn btn-primary" id="editNoteSave">Lưu ghi chú</button>
+            </div>
+        </div>
+    </div>
+
+    <script defer src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+    <script defer src="js/firebase-config.js"></script>
+    <script defer src="js/config.js"></script>
+    <script defer src="js/store.js"></script>
+    <script defer src="js/nav.js"></script>
+    <script defer src="js/ui.js"></script>
+    <script defer src="js/keyboard.js"></script>
+    <script defer src="js/cards.js"></script>
+    <script defer src="js/library.js"></script>
+</body>
+</html>

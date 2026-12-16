@@ -1,0 +1,25 @@
+{
+  "appId": "com.cinephim.tv",
+  "appName": "CinePhim TV",
+  "webDir": "../cinephim-tv",
+  "server": {
+    "url": "https://tiendat115.github.io/IP/cinephim-tv/",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0a0c12"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "launchAutoHide": true,
+      "backgroundColor": "#0a0c12",
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false,
+      "splashFullScreen": true,
+      "splashImmersive": false
+    }
+  }
+}
