@@ -252,4 +252,45 @@
     } else {
         document.addEventListener('DOMContentLoaded', inject);
     }
+
+    // Nút Back của Android trong app (Capacitor): đóng modal đang mở -> lùi trang -> thoát app
+    function closeOpenModal() {
+        var loginModal = document.getElementById('loginModal');
+        if (loginModal && !loginModal.classList.contains('hidden')) {
+            closeLoginModal();
+            return true;
+        }
+        var registerModal = document.getElementById('registerModal');
+        if (registerModal && !registerModal.classList.contains('hidden')) {
+            closeRegisterModal();
+            return true;
+        }
+        return false;
+    }
+
+    function setupNativeBackButton() {
+        var cap = window.Capacitor;
+        if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform()) return;
+        var appPlugin = cap.Plugins && cap.Plugins.App;
+        if (!appPlugin || typeof appPlugin.addListener !== 'function') return;
+
+        appPlugin.addListener('backButton', function () {
+            try {
+                if (closeOpenModal()) return;
+                if (window.history.length > 1) {
+                    window.history.back();
+                } else {
+                    appPlugin.exitApp();
+                }
+            } catch (e) {
+                console.warn('Back button handler error:', e);
+            }
+        });
+    }
+
+    if (document.body) {
+        setupNativeBackButton();
+    } else {
+        document.addEventListener('DOMContentLoaded', setupNativeBackButton);
+    }
 })();

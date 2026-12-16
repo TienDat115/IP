@@ -593,6 +593,18 @@ body.cinema-mode #exitCinemaBtn {
 	}
 }
 
+/* Safe area (bản app / thiết bị có thanh cử chỉ) */
+@supports (padding: env(safe-area-inset-bottom)) {
+	#bottomNav {
+		padding-bottom: env(safe-area-inset-bottom);
+	}
+	@media (max-width: 640px) {
+		body {
+			padding-bottom: calc(56px + env(safe-area-inset-bottom));
+		}
+	}
+}
+
 body:not(.dark) .bottom-nav-item {
 	color: #6b7280;
 }
