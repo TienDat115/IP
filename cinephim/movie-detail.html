@@ -68,189 +68,187 @@
 		<div id="siteHeader"></div>
 
 		<!-- Breadcrumb -->
-		<div id="breadcrumbSection" class="container mx-auto px-4 pt-4 overflow-hidden">
-			<nav class="home-breadcrumb min-w-0">
+		<div id="breadcrumbSection" class="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 pt-4 overflow-hidden">
+			<nav class="home-breadcrumb min-w-0" aria-label="Breadcrumb">
 				<a href="index.html" class="shrink-0">Trang chủ</a>
-				<i class="fas fa-chevron-right text-xs shrink-0"></i>
-				<span id="breadcrumbCategory" class="truncate min-w-0">Đang tải...</span>
-				<i class="fas fa-chevron-right text-xs shrink-0"></i>
-				<span id="breadcrumbMovie" class="truncate min-w-0">Đang tải...</span>
+				<i class="fas fa-chevron-right text-xs shrink-0" aria-hidden="true"></i>
+				<a id="breadcrumbCategory" href="browse.html" class="truncate min-w-0">Đang tải...</a>
+				<i class="fas fa-chevron-right text-xs shrink-0" aria-hidden="true"></i>
+				<span id="breadcrumbMovie" class="truncate min-w-0" aria-current="page">Đang tải...</span>
 			</nav>
 		</div>
 
 		<!-- Main Content -->
-		<main class="container mx-auto px-4 py-4 sm:py-8">
-			<!-- Loading -->
-			<div id="loading" class="text-center py-12">
-				<div class="loading-spinner mx-auto"></div>
-				<p class="mt-4">Đang tải thông tin phim...</p>
+		<main class="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 py-4 sm:py-6">
+			<!-- Loading skeleton -->
+			<div id="loading" aria-label="Đang tải thông tin phim">
+				<div class="animate-pulse" aria-hidden="true">
+					<div class="flex gap-3 sm:gap-4 mb-4">
+						<div class="w-20 sm:w-24 shrink-0 aspect-[2/3] rounded-lg bg-[#282b3a]"></div>
+						<div class="flex-1 min-w-0 py-1">
+							<div class="h-6 w-2/3 rounded bg-[#282b3a] mb-3"></div>
+							<div class="flex flex-wrap gap-2">
+								<div class="h-6 w-24 rounded-full bg-[#282b3a]"></div>
+								<div class="h-6 w-28 rounded-full bg-[#282b3a]"></div>
+								<div class="h-6 w-20 rounded-full bg-[#282b3a]"></div>
+							</div>
+						</div>
+					</div>
+					<div class="aspect-video rounded-xl bg-[#282b3a] mb-4"></div>
+					<div class="h-4 w-full rounded bg-[#282b3a] mb-2"></div>
+					<div class="h-4 w-5/6 rounded bg-[#282b3a] mb-2"></div>
+					<div class="h-4 w-3/5 rounded bg-[#282b3a]"></div>
+				</div>
+				<p class="sr-only">Đang tải thông tin phim...</p>
 			</div>
 
 			<!-- Movie Content -->
 			<div id="movieContent" class="hidden">
-				<div class="space-y-4 sm:space-y-6">
-					<!-- Movie Hero: Poster + Info -->
-					<div id="movieHeroSection" class="bg-[#22242f] border border-[rgba(255,255,255,0.06)] rounded-xl overflow-hidden flex flex-col sm:flex-row">
-						<!-- Poster Column -->
-						<div class="sm:w-1/4 sm:relative w-full">
-							<img id="moviePoster" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='600'%3E%3Crect width='400' height='600' fill='%23374151'/%3E%3Ctext x='200' y='300' font-family='sans-serif' font-size='16' fill='%23ffffff' text-anchor='middle' dominant-baseline='central'%3ELoading...%3C/text%3E%3C/svg%3E" alt="Movie Poster" loading="eager" decoding="async" fetchpriority="high" class="w-full sm:absolute sm:inset-0 sm:h-full sm:object-contain max-sm:max-h-[35vh] max-sm:object-contain max-sm:bg-[#0f111a]" />
+				<div id="movieLayout">
+					<!-- Info block: poster + title/meta + casts/categories + actions + description -->
+					<section id="movieHeroSection" class="bg-[#22242f] border border-[rgba(255,255,255,0.06)] rounded-xl p-4 sm:p-5 lg:p-6">
+						<div class="md-hero">
+							<img id="moviePoster" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='600'%3E%3Crect width='400' height='600' fill='%23374151'/%3E%3Ctext x='200' y='300' font-family='sans-serif' font-size='16' fill='%23ffffff' text-anchor='middle' dominant-baseline='central'%3ELoading...%3C/text%3E%3C/svg%3E" alt="Movie Poster" loading="eager" decoding="async" fetchpriority="high" class="md-hero-poster w-24 sm:w-32 lg:w-40 aspect-[2/3] object-cover rounded-lg bg-[#0f111a]" />
+							<div class="md-hero-main">
+								<h1 id="movieTitle" class="text-xl sm:text-2xl lg:text-3xl sm:leading-snug font-bold text-white">Đang tải...</h1>
+								<div class="flex flex-wrap gap-1.5 sm:gap-2 mt-2.5">
+									<span class="md-meta-chip"><i class="fas fa-calendar-alt" aria-hidden="true"></i><span id="movieYear">Năm</span></span>
+									<span class="md-meta-chip"><i class="fas fa-clock" aria-hidden="true"></i><span id="movieDuration">Thời lượng</span></span>
+									<span class="md-meta-chip"><i class="fas fa-film" aria-hidden="true"></i><span id="episodeProgress">--/--</span></span>
+								</div>
+								<p class="mt-2.5 text-xs text-gray-500">Cập nhật: <span id="movieModified">Đang tải...</span></p>
+							</div>
+							<dl class="md-hero-facts">
+								<div class="min-w-0">
+									<dt class="text-sm text-gray-400 mb-1"><i class="fas fa-user mr-1.5 text-[#ffd875]" aria-hidden="true"></i>Diễn viên</dt>
+									<dd id="movieCasts" class="text-sm text-gray-200 leading-relaxed">Đang tải...</dd>
+								</div>
+								<div class="min-w-0">
+									<dt class="text-sm text-gray-400 mb-1"><i class="fas fa-tags mr-1.5 text-[#ffd875]" aria-hidden="true"></i>Thể loại</dt>
+									<dd id="movieCategories" class="text-sm text-gray-200 leading-relaxed">Đang tải...</dd>
+								</div>
+							</dl>
 						</div>
 
-						<!-- Info Column -->
-						<div class="sm:flex-1 p-4 sm:p-6">
-							<h1 id="movieTitle" class="text-xl sm:text-3xl font-bold text-white mb-3 sm:mb-4">Đang tải...</h1>
+						<!-- Action Buttons -->
+						<div class="md-actions">
+							<button type="button" onclick="toggleFavorite()" class="md-action-btn md-action-btn--primary md-action-btn--favorite"><i class="fas fa-heart" aria-hidden="true"></i><span>Yêu thích</span></button>
+							<button type="button" onclick="togglePinMovie()" class="md-action-btn md-action-btn--pin"><i class="fas fa-thumbtack" aria-hidden="true"></i><span>Ghim phim</span></button>
+							<button type="button" onclick="copyMovieAPI()" class="md-action-btn md-action-btn--api" title="Sao chép link API" aria-label="Sao chép link API"><i class="fas fa-copy" aria-hidden="true"></i><span>API</span></button>
+						</div>
 
-							<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mb-4 sm:mb-6">
-								<div class="flex items-center">
-									<i class="fas fa-calendar-alt w-5 text-[#ffd875]"></i>
-									<span class="ml-3" id="movieYear">Năm</span>
-								</div>
-								<div class="flex items-center">
-									<i class="fas fa-clock w-5 text-[#ffd875]"></i>
-									<span class="ml-3" id="movieDuration">Thời lượng</span>
-								</div>
-								<div class="flex items-center">
-									<i class="fas fa-film w-5 text-[#ffd875]"></i>
-									<span class="ml-3" id="episodeProgress">--/--</span>
-								</div>
-								<div class="flex items-center">
-									<i class="fas fa-edit w-5 text-[#ffd875]"></i>
-									<span class="ml-3" id="movieModified">Đang tải...</span>
-								</div>
-							</div>
-
-							<div class="space-y-2 mb-4 sm:mb-6">
-								<div class="flex items-start">
-									<i class="fas fa-user w-5 text-[#ffd875] mt-0.5"></i>
-									<span class="ml-3" id="movieCasts">Đang tải...</span>
-								</div>
-								<div class="flex items-start">
-									<i class="fas fa-tags w-5 text-[#ffd875] mt-0.5"></i>
-									<span class="ml-3" id="movieCategories">Đang tải...</span>
-								</div>
-							</div>
-
-							<!-- Action Buttons -->
-							<div class="grid grid-cols-3 sm:flex sm:flex-row gap-1.5 sm:gap-3 mb-4 sm:mb-6">
-								<button onclick="toggleFavorite()" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 sm:py-3 px-2 sm:px-4 rounded-lg text-xs sm:text-base transition"><i class="fas fa-heart mr-1 sm:mr-2"></i>Yêu thích</button>
-								<button onclick="togglePinMovie()" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-2 sm:py-3 px-2 sm:px-4 rounded-lg text-xs sm:text-base transition"><i class="fas fa-thumbtack mr-1 sm:mr-2"></i>Ghim phim</button>
-								<button onclick="copyMovieAPI()" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2 sm:py-3 px-2 sm:px-4 rounded-lg text-xs sm:text-base transition"><i class="fas fa-copy mr-1 sm:mr-2"></i>API</button>
-							</div>
-
-							<!-- Watch Time Note -->
-							<div class="bg-[#282b3a] rounded-lg p-4">
-								<div class="flex items-center justify-between mb-2">
-									<div class="flex items-center">
-										<i class="fas fa-sticky-note w-5 text-[#ffd875]"></i>
-										<label class="ml-3 text-sm font-medium">Ghi chú</label>
-									</div>
-									<div class="flex items-center space-x-2">
-										<button onclick="insertCurrentEpisodeToNote()" class="text-blue-400 hover:text-blue-300 transition" title="Chèn tập hiện tại"><i class="fas fa-film"></i></button>
-										<button onclick="toggleVirtualKeyboard()" class="text-[#ffd875] hover:text-white transition" title="Mở bàn phím ảo">
-											<i class="fas fa-keyboard"></i>
-										</button>
-										<button onclick="clearAndSaveNote()" class="text-orange-400 hover:text-orange-300 transition" title="Xóa và lưu">
-											<i class="fas fa-eraser"></i>
-										</button>
-										<button onclick="saveWatchTimeNote()" class="text-green-400 hover:text-green-300 transition" title="Lưu ghi chú"><i class="fas fa-save"></i></button>
-									</div>
-								</div>
-								<input
-									type="text"
-									id="watchTimeNote"
-									placeholder="1 00:00"
-									class="w-full px-2 py-1.5 sm:px-3 sm:py-2 bg-[#191b24] border border-[rgba(255,255,255,0.1)] rounded text-white text-sm focus:outline-none focus:border-[#ffd875] placeholder-gray-400"
-									onkeypress="
-										if (event.key === 'Enter') {
-											saveWatchTimeNote();
-										}
-									"
-								/>
-
-								<!-- Virtual Keyboard -->
-								<div id="virtualKeyboard" class="hidden mt-3 bg-[#22242f] rounded-lg p-3">
-									<div class="grid grid-cols-10 gap-0.5 sm:gap-1 mb-2">
-										<button onclick="insertToNote('1')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs">1</button>
-										<button onclick="insertToNote('2')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs">2</button>
-										<button onclick="insertToNote('3')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs">3</button>
-										<button onclick="insertToNote('4')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs">4</button>
-										<button onclick="insertToNote('5')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs">5</button>
-										<button onclick="insertToNote('6')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs">6</button>
-										<button onclick="insertToNote('7')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs">7</button>
-										<button onclick="insertToNote('8')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs">8</button>
-										<button onclick="insertToNote('9')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs">9</button>
-										<button onclick="insertToNote('0')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs">0</button>
-									</div>
-									<div class="grid grid-cols-9 gap-0.5 sm:gap-1 mb-2">
-										<button onclick="insertToNote(':')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs">:</button>
-										<button onclick="insertToNote('-')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs">-</button>
-										<button onclick="insertToNote(' ')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs">space</button>
-										<button onclick="deleteCharFromNote()" class="bg-orange-600 hover:bg-orange-700 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs"><i class="fas fa-backspace"></i></button>
-									</div>
-									<div class="grid grid-cols-2 gap-0.5 sm:gap-1">
-										<button onclick="clearNote()" class="bg-red-600 hover:bg-red-700 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs">Xóa hết</button>
-										<button onclick="toggleVirtualKeyboard()" class="bg-purple-600 hover:bg-purple-700 text-white px-1 py-0.5 sm:px-2 sm:py-1 rounded text-xs">Đóng</button>
-									</div>
-								</div>
-
-								<p class="text-xs text-gray-400 mt-2">Ghi chú giúp bạn nhớ vị trí xem đã dừng lại</p>
+						<!-- Description -->
+						<div class="mt-5">
+							<h2 class="md-section-title"><i class="fas fa-align-left" aria-hidden="true"></i>Nội dung phim</h2>
+							<div id="movieDescriptionContainer">
+								<p id="movieDescription" class="text-gray-300 leading-relaxed">Đang tải...</p>
+								<button id="descToggleBtn" type="button" onclick="toggleDescription()" class="md-desc-toggle hidden">Xem thêm</button>
 							</div>
 						</div>
-					</div>
+					</section>
 
 					<!-- Video Player -->
-					<div id="cinemaModeContainer" class="bg-[#22242f] border border-[rgba(255,255,255,0.06)] rounded-xl overflow-hidden relative group">
-						<!-- Cinema Mode Toggle Button -->
-						<button id="cinemaModeToggle" onclick="toggleCinemaMode()" class="absolute top-2 right-2 z-10 bg-black/60 hover:bg-black/80 text-white px-2.5 py-1.5 rounded-lg text-sm transition opacity-0 group-hover:opacity-100 flex items-center gap-1.5" title="Chế độ rạp phim (Phím tắt: F)">
-							<i class="fas fa-expand"></i>
+					<section id="cinemaModeContainer" class="bg-[#22242f] border border-[rgba(255,255,255,0.06)] rounded-xl overflow-hidden relative group">
+						<button id="cinemaModeToggle" type="button" onclick="toggleCinemaMode()" class="absolute top-2 right-2 z-10 min-h-11 bg-black/60 hover:bg-black/80 text-white px-3 rounded-lg text-sm transition opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 flex items-center gap-1.5" title="Chế độ rạp phim (Phím tắt: F)" aria-label="Chế độ rạp phim">
+							<i class="fas fa-expand" aria-hidden="true"></i>
 							<span class="hidden sm:inline">Rạp phim</span>
 						</button>
-						<div class="relative" style="padding-bottom: 56.25%">
-							<iframe id="videoPlayer" class="absolute top-0 left-0 w-full h-full" src="about:blank" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" frameborder="0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" scrolling="no"></iframe>
+						<div class="relative aspect-video">
+							<iframe id="videoPlayer" title="Video player" class="absolute top-0 left-0 w-full h-full" src="about:blank" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" frameborder="0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" scrolling="no"></iframe>
 						</div>
-					</div>
+					</section>
 
-					<!-- Episodes Section -->
-					<div id="episodesSection" class="bg-[#22242f] border border-[rgba(255,255,255,0.06)] rounded-xl p-4 sm:p-6">
-						<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
-							<h3 class="md-section-title mb-0"><i class="fas fa-list-ul"></i>Danh sách tập</h3>
-						</div>
-
-						<!-- Episode Navigation Buttons -->
-						<div class="flex justify-between items-center mb-4">
-							<button onclick="playPreviousEpisode()" class="bg-gray-700 hover:bg-gray-600 px-2 sm:px-4 py-1 sm:py-2 rounded-lg text-xs sm:text-sm transition flex items-center"><i class="fas fa-chevron-left mr-1 sm:mr-2"></i><span class="hidden sm:inline">Tập trước</span><span class="sm:hidden">Trước</span></button>
-							<span id="currentEpisodeDisplay" class="text-sm sm:text-base text-white font-medium">Chưa chọn tập</span>
-							<button onclick="playNextEpisode()" class="bg-gray-700 hover:bg-gray-600 px-2 sm:px-4 py-1 sm:py-2 rounded-lg text-xs sm:text-sm transition flex items-center"><span class="hidden sm:inline">Tập sau</span><span class="sm:hidden">Sau</span><i class="fas fa-chevron-right ml-1 sm:ml-2"></i></button>
-						</div>
-
-						<div class="mb-4">
-							<div id="serverSelect" class="flex flex-wrap gap-2">
-								<!-- Server options will be loaded here -->
+					<!-- Side column: Ghi chú thời gian nằm trên Danh sách tập -->
+					<aside id="movieSideColumn" aria-label="Ghi chú thời gian và danh sách tập">
+						<!-- Watch Time Note -->
+						<section id="watchNoteSection" class="md-note" aria-label="Ghi chú thời gian">
+							<div class="md-note-head">
+								<label for="watchTimeNote" class="md-note-label">
+									<i class="fas fa-sticky-note w-5 text-[#ffd875]" aria-hidden="true"></i>
+									Ghi chú thời gian
+								</label>
+								<div class="md-note-tools">
+									<button type="button" onclick="insertCurrentEpisodeToNote()" class="md-tool-btn md-tool-btn--insert" title="Chèn tập hiện tại" aria-label="Chèn tập hiện tại"><i class="fas fa-film" aria-hidden="true"></i><span>Chèn tập</span></button>
+									<button type="button" onclick="toggleVirtualKeyboard()" class="md-tool-btn md-tool-btn--keyboard" title="Mở bàn phím ảo" aria-label="Mở bàn phím ảo"><i class="fas fa-keyboard" aria-hidden="true"></i><span>Bàn phím</span></button>
+									<button type="button" onclick="clearAndSaveNote()" class="md-tool-btn md-tool-btn--erase" title="Xóa và lưu" aria-label="Xóa và lưu ghi chú"><i class="fas fa-eraser" aria-hidden="true"></i><span>Xóa</span></button>
+									<button type="button" onclick="saveWatchTimeNote()" class="md-tool-btn md-tool-btn--save" title="Lưu ghi chú" aria-label="Lưu ghi chú"><i class="fas fa-save" aria-hidden="true"></i><span>Lưu</span></button>
+								</div>
 							</div>
-						</div>
-						<div id="episodesList" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-1.5 sm:gap-2">
-							<!-- Episodes will be loaded here -->
-						</div>
+							<input
+								type="text"
+								id="watchTimeNote"
+								placeholder="1 00:00"
+								class="w-full min-h-11 px-3 py-2 bg-[#191b24] border border-[rgba(255,255,255,0.1)] rounded-lg text-white text-sm focus:outline-none focus:border-[#ffd875] placeholder-gray-400"
+								onkeypress="
+									if (event.key === 'Enter') {
+										saveWatchTimeNote();
+									}
+								"
+							/>
 
-						<!-- Episodes Pagination -->
-						<div id="episodesPagination" class="flex justify-center items-center mt-4 space-x-2">
-							<!-- Episodes pagination buttons will be loaded here -->
-						</div>
-					</div>
+							<!-- Virtual Keyboard -->
+							<div id="virtualKeyboard" class="hidden mt-3 bg-[#22242f] border border-[rgba(255,255,255,0.06)] rounded-lg p-3">
+								<div class="grid grid-cols-10 gap-1 mb-2">
+									<button type="button" onclick="insertToNote('1')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 rounded-lg text-sm">1</button>
+									<button type="button" onclick="insertToNote('2')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 rounded-lg text-sm">2</button>
+									<button type="button" onclick="insertToNote('3')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 rounded-lg text-sm">3</button>
+									<button type="button" onclick="insertToNote('4')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 rounded-lg text-sm">4</button>
+									<button type="button" onclick="insertToNote('5')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 rounded-lg text-sm">5</button>
+									<button type="button" onclick="insertToNote('6')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 rounded-lg text-sm">6</button>
+									<button type="button" onclick="insertToNote('7')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 rounded-lg text-sm">7</button>
+									<button type="button" onclick="insertToNote('8')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 rounded-lg text-sm">8</button>
+									<button type="button" onclick="insertToNote('9')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 rounded-lg text-sm">9</button>
+									<button type="button" onclick="insertToNote('0')" class="bg-gray-600 hover:bg-gray-500 text-white px-1 rounded-lg text-sm">0</button>
+								</div>
+								<div class="flex gap-1 mb-2">
+									<button type="button" onclick="insertToNote(':')" class="flex-1 bg-gray-600 hover:bg-gray-500 text-white px-1 rounded-lg text-sm">:</button>
+									<button type="button" onclick="insertToNote('-')" class="flex-1 bg-gray-600 hover:bg-gray-500 text-white px-1 rounded-lg text-sm">-</button>
+									<button type="button" onclick="insertToNote(' ')" class="flex-[2] bg-gray-600 hover:bg-gray-500 text-white px-1 rounded-lg text-sm">space</button>
+									<button type="button" onclick="deleteCharFromNote()" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white px-1 rounded-lg text-sm" aria-label="Xóa ký tự"><i class="fas fa-backspace" aria-hidden="true"></i></button>
+								</div>
+								<div class="grid grid-cols-2 gap-1">
+									<button type="button" onclick="clearNote()" class="bg-red-600 hover:bg-red-700 text-white px-1 rounded-lg text-sm">Xóa hết</button>
+									<button type="button" onclick="toggleVirtualKeyboard()" class="bg-purple-600 hover:bg-purple-700 text-white px-1 rounded-lg text-sm">Đóng</button>
+								</div>
+							</div>
 
-					<!-- Movie Description -->
-					<div id="movieDescriptionSection" class="bg-[#22242f] border border-[rgba(255,255,255,0.06)] rounded-xl p-4 sm:p-6">
-						<h3 class="md-section-title"><i class="fas fa-align-left"></i>Nội dung phim</h3>
-						<div id="movieDescriptionContainer">
-							<p id="movieDescription" class="text-gray-300 leading-relaxed">Đang tải...</p>
-						</div>
-					</div>
+							<p class="text-xs text-gray-400 mt-2">Ghi chú giúp bạn nhớ vị trí xem đã dừng lại</p>
+						</section>
+
+						<!-- Episodes Section -->
+						<section id="episodesSection" class="bg-[#22242f] border border-[rgba(255,255,255,0.06)] rounded-xl p-4 sm:p-6">
+							<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+								<h2 class="md-section-title mb-0"><i class="fas fa-list-ul" aria-hidden="true"></i>Danh sách tập</h2>
+							</div>
+
+							<!-- Episode Navigation Buttons -->
+							<div class="flex justify-between items-center gap-2 mb-4">
+								<button type="button" onclick="playPreviousEpisode()" class="bg-gray-700 hover:bg-gray-600 min-h-11 px-3 sm:px-4 rounded-lg text-xs sm:text-sm transition inline-flex items-center shrink-0"><i class="fas fa-chevron-left mr-1 sm:mr-2" aria-hidden="true"></i><span class="hidden sm:inline">Tập trước</span><span class="sm:hidden">Trước</span></button>
+								<span id="currentEpisodeDisplay" class="text-sm sm:text-base text-white font-medium text-center min-w-0 truncate">Chưa chọn tập</span>
+								<button type="button" onclick="playNextEpisode()" class="bg-gray-700 hover:bg-gray-600 min-h-11 px-3 sm:px-4 rounded-lg text-xs sm:text-sm transition inline-flex items-center shrink-0"><span class="hidden sm:inline">Tập sau</span><span class="sm:hidden">Sau</span><i class="fas fa-chevron-right ml-1 sm:ml-2" aria-hidden="true"></i></button>
+							</div>
+
+							<div class="mb-4">
+								<div id="serverSelect" class="flex gap-2 overflow-x-auto pb-1 -mb-1">
+									<!-- Server options will be loaded here -->
+								</div>
+							</div>
+							<div id="episodesList" class="grid gap-1.5 sm:gap-2">
+								<!-- Episodes will be loaded here -->
+							</div>
+
+							<!-- Episodes Pagination -->
+							<div id="episodesPagination" class="flex justify-center items-center mt-4 space-x-2">
+								<!-- Episodes pagination buttons will be loaded here -->
+							</div>
+						</section>
+					</aside>
 
 					<!-- Related Movies -->
-					<div id="relatedMoviesSection" class="bg-[#22242f] border border-[rgba(255,255,255,0.06)] rounded-xl p-4 sm:p-6">
-						<h3 class="md-section-title"><i class="fas fa-film"></i>Phim liên quan</h3>
-						<div id="relatedMovies" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-4"></div>
-					</div>
+					<section id="relatedMoviesSection" class="bg-[#22242f] border border-[rgba(255,255,255,0.06)] rounded-xl p-4 sm:p-6">
+						<h2 class="md-section-title"><i class="fas fa-film" aria-hidden="true"></i>Phim liên quan</h2>
+						<div id="relatedMovies" class="grid gap-2 sm:gap-4"></div>
+					</section>
 				</div>
 			</div>
 		</main>

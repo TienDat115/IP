@@ -55,22 +55,6 @@ async function waitForWatchHistory() {
     }
 }
 
-// Auto-scroll to video player
-function scrollToVideo() {
-    const videoPlayer = document.getElementById('videoPlayer');
-    if (videoPlayer) {
-        // Smooth scroll to video player with some offset for better visibility
-        const offset = 100; // 100px from top
-        const elementPosition = videoPlayer.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - offset;
-        
-        window.scrollTo({
-            top: offsetPosition,
-            behavior: 'smooth'
-        });
-    }
-}
-
 // Initialize page when DOM is loaded
 document.addEventListener('DOMContentLoaded', async function() {
     await window.ensureConfigReady();
@@ -80,6 +64,12 @@ document.addEventListener('DOMContentLoaded', async function() {
 // Initialize the page
 async function initializePage() {
     try {
+        // Luôn bắt đầu ở đầu trang, không khôi phục vị trí cuộn cũ về khung video
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+        window.scrollTo(0, 0);
+
         // Listen for auth state changes
         auth.onAuthStateChanged((user) => {
             updateFavoriteButton();
@@ -103,7 +93,7 @@ async function initializePage() {
         // Wait for watch history to load from Firebase
         await waitForWatchHistory();
         
-        // Auto-play latest watched episode from history
+        // Auto-play latest watched episode from history (tải trang: không cuộn tới khung video)
         autoPlayLatestEpisode();
         
         // Load related movies
@@ -189,11 +179,14 @@ async function loadMovieDetail(slug) {
             
             hideLoading();
             document.getElementById('movieContent').classList.remove('hidden');
-            
-            // Auto-scroll to video player after content is loaded
-            setTimeout(() => {
-                scrollToVideo();
-            }, 500);
+            updateDescriptionToggle();
+
+            // Re-check after web fonts load (line wrapping may change)
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(updateDescriptionToggle);
+            }
+
+            // Player nằm gần đầu trang trong layout mới nên không cần tự cuộn lần đầu
             
         } else {
             throw new Error('Movie not found');
@@ -290,12 +283,25 @@ async function displayMovieDetails() {
     }
     document.getElementById('movieCasts').textContent = castsText;
     document.getElementById('movieCategories').textContent = getCategoriesFromCategory(currentMovie.category) || 'Không có thông tin thể loại.';
-    document.getElementById('movieDescription').textContent = stripHtml(currentMovie.content || currentMovie.description || 'Không có mô tả.');
+
+    const descriptionEl = document.getElementById('movieDescription');
+    descriptionEl.textContent = stripHtml(currentMovie.content || currentMovie.description || 'Không có mô tả.');
+    const descToggleBtn = document.getElementById('descToggleBtn');
+    descriptionEl.classList.remove('md-desc-clamped');
+    delete descriptionEl.dataset.descExpanded;
+    if (descToggleBtn) {
+        descToggleBtn.classList.add('hidden');
+        descToggleBtn.textContent = 'Xem thêm';
+    }
+
     document.getElementById('movieModified').textContent = modifiedText;
-    
+
     // Update breadcrumb
     const firstCategory = getFirstCategory(currentMovie.category);
-    document.getElementById('breadcrumbCategory').textContent = firstCategory || 'Phim';
+    const breadcrumbCategoryEl = document.getElementById('breadcrumbCategory');
+    breadcrumbCategoryEl.textContent = firstCategory || 'Phim';
+    const categorySlug = extractCategorySlug(currentMovie.category);
+    breadcrumbCategoryEl.href = categorySlug ? `browse.html?category=${encodeURIComponent(categorySlug)}` : 'browse.html';
     document.getElementById('breadcrumbMovie').textContent = currentMovie.name || currentMovie.title || 'Không có tiêu đề';
     
     // Load watch time note for this movie
@@ -303,6 +309,69 @@ async function displayMovieDetails() {
     
     // Update structured data for SEO
     updateStructuredData();
+}
+
+// Hiển thị nút Xem thêm/Thu gọn chỉ khi nội dung thực sự vượt quá 4 dòng
+function updateDescriptionToggle() {
+    const descriptionEl = document.getElementById('movieDescription');
+    const descToggleBtn = document.getElementById('descToggleBtn');
+    if (!descriptionEl || !descToggleBtn) return;
+
+    // Chưa hiển thị nội dung thì không đo được chiều cao
+    const movieContent = document.getElementById('movieContent');
+    if (movieContent && movieContent.classList.contains('hidden')) return;
+
+    const wasExpanded = descriptionEl.dataset.descExpanded === 'true';
+
+    descriptionEl.classList.remove('md-desc-clamped');
+    const fullHeight = descriptionEl.getBoundingClientRect().height;
+    descriptionEl.classList.add('md-desc-clamped');
+    const clampedHeight = descriptionEl.getBoundingClientRect().height;
+
+    // Nội dung đã hiển thị hết trong 4 dòng -> không cần nút Xem thêm
+    if (fullHeight - clampedHeight <= 1) {
+        descriptionEl.classList.remove('md-desc-clamped');
+        delete descriptionEl.dataset.descExpanded;
+        descToggleBtn.classList.add('hidden');
+        descToggleBtn.textContent = 'Xem thêm';
+        return;
+    }
+
+    descToggleBtn.classList.remove('hidden');
+    if (wasExpanded) {
+        descriptionEl.classList.remove('md-desc-clamped');
+        descToggleBtn.textContent = 'Thu gọn';
+    } else {
+        descToggleBtn.textContent = 'Xem thêm';
+    }
+}
+
+// Re-check when viewport/card width changes (line wrapping changes)
+let descriptionResizeFrame = null;
+window.addEventListener('resize', () => {
+    if (descriptionResizeFrame) cancelAnimationFrame(descriptionResizeFrame);
+    descriptionResizeFrame = requestAnimationFrame(() => {
+        descriptionResizeFrame = null;
+        updateDescriptionToggle();
+    });
+});
+
+// Toggle expand/collapse for long movie description
+function toggleDescription() {
+    const descriptionEl = document.getElementById('movieDescription');
+    if (!descriptionEl) return;
+    const descToggleBtn = document.getElementById('descToggleBtn');
+    const isExpanded = descriptionEl.dataset.descExpanded === 'true';
+
+    if (isExpanded) {
+        delete descriptionEl.dataset.descExpanded;
+        descriptionEl.classList.add('md-desc-clamped');
+        if (descToggleBtn) descToggleBtn.textContent = 'Xem thêm';
+    } else {
+        descriptionEl.dataset.descExpanded = 'true';
+        descriptionEl.classList.remove('md-desc-clamped');
+        if (descToggleBtn) descToggleBtn.textContent = 'Thu gọn';
+    }
 }
 
 // Helper function to extract categories from category data
@@ -551,15 +620,30 @@ function playDefaultFirstEpisode(serverIndex = 0) {
 // Setup episodes
 function setupEpisodes() {
     const episodesSection = document.getElementById('episodesSection');
-    if (!currentMovie || !currentMovie.episodes || currentMovie.episodes.length === 0) {
+    const movieLayout = document.getElementById('movieLayout');
+
+    // Chỉ coi là có tập khi tồn tại ít nhất 1 server có tập thực tế
+    const hasEpisodeItems = Boolean(
+        currentMovie &&
+        currentMovie.episodes &&
+        currentMovie.episodes.some(server => (server.items || server.server_data || []).length > 0)
+    );
+
+    if (!hasEpisodeItems) {
         if (episodesSection) {
             episodesSection.classList.add('hidden');
         }
+        if (movieLayout) {
+            movieLayout.classList.remove('has-episodes');
+        }
         return;
     }
-    
+
     if (episodesSection) {
         episodesSection.classList.remove('hidden');
+    }
+    if (movieLayout) {
+        movieLayout.classList.add('has-episodes');
     }
 
     const serverSelect = document.getElementById('serverSelect');
@@ -573,17 +657,17 @@ function setupEpisodes() {
     const servers = currentMovie.episodes || [];
     servers.forEach((server, index) => {
         const button = document.createElement('button');
-        button.className = 'bg-transparent border border-black text-gray-300 hover:bg-gray-800 px-4 py-2 rounded-lg text-sm transition flex items-center';
+        button.type = 'button';
+        button.className = 'md-server-btn';
         button.textContent = server.server_name || `Server ${index + 1}`;
         button.onclick = () => selectServer(index);
         button.dataset.serverIndex = index;
-        
-        // Add active class for first server
-        if (index === 0) {
-            button.classList.add('bg-[#ffd875]', 'hover:bg-[#e2c15e]', 'text-gray-900');
-            button.classList.remove('bg-transparent', 'border', 'border-black', 'text-gray-300', 'hover:bg-gray-800');
+
+        // Server active đầu tiên (selectServer sẽ đồng bộ lại khi autoplay/resume)
+        if (index === currentServerIndex) {
+            button.classList.add('is-active');
         }
-        
+
         serverSelect.appendChild(button);
     });
     
@@ -594,7 +678,7 @@ function setupEpisodes() {
 // Get current server index
 function getCurrentServerIndex() {
     const serverSelect = document.getElementById('serverSelect');
-    const activeButton = serverSelect.querySelector('.bg-\\[\\#ffd875\\]');
+    const activeButton = serverSelect.querySelector('.md-server-btn.is-active');
     return activeButton ? parseInt(activeButton.dataset.serverIndex) : 0;
 }
 
@@ -605,15 +689,13 @@ function selectServer(serverIndex) {
     
     // Remove active class from all buttons
     buttons.forEach(button => {
-        button.classList.remove('bg-[#ffd875]', 'hover:bg-[#e2c15e]', 'text-gray-900');
-        button.classList.add('bg-transparent', 'border', 'border-black', 'text-gray-300', 'hover:bg-gray-800');
+        button.classList.remove('is-active');
     });
-    
+
     // Add active class to selected button
     const selectedButton = serverSelect.querySelector(`[data-server-index="${serverIndex}"]`);
     if (selectedButton) {
-        selectedButton.classList.add('bg-[#ffd875]', 'hover:bg-[#e2c15e]', 'text-gray-900');
-        selectedButton.classList.remove('bg-transparent', 'border', 'border-black', 'text-gray-300', 'hover:bg-gray-800');
+        selectedButton.classList.add('is-active');
     }
     
     // Reset to page 1 on server change
@@ -680,15 +762,14 @@ function updateEpisodesListForServer(serverIndex) {
             const m3u8 = episode.m3u8 || episode.link_m3u8;
             const name = episode.name || `Tập ${totalEpisodes - (startIndex + index)}`;
             const isCurrent = slug === currentEpisodeSlug;
-            const selectedClass = isCurrent
-                ? 'bg-[#ffd875] hover:bg-[#e2c15e] text-gray-900'
-                : 'bg-transparent border border-black text-gray-300 hover:bg-gray-800';
-            
+            const watched = isEpisodeWatched(slug, currentMovie.slug);
+            const stateClass = `${isCurrent ? 'is-current' : ''} ${watched ? 'is-watched' : ''}`.trim();
+
             return `
-                <button onclick="playEpisode('${slug}', '${embed || m3u8}')" 
-                        class="${selectedClass} px-3 py-2 rounded text-sm transition font-medium ${isEpisodeWatched(slug, currentMovie.slug) ? 'ring-2 ring-blue-500' : ''}">
-                    ${name}
-                    ${isEpisodeWatched(slug, currentMovie.slug) ? '<i class="fas fa-check-circle text-xs ml-1"></i>' : ''}
+                <button type="button" onclick="playEpisode('${slug}', '${embed || m3u8}')"
+                        class="md-episode-btn ${stateClass}">
+                    <span class="truncate">${name}</span>
+                    ${watched ? '<i class="fas fa-check-circle text-xs shrink-0"></i>' : ''}
                 </button>
             `;
         }).join('');
@@ -853,11 +934,6 @@ function playEpisode(episodeSlug, videoUrl) {
         
         // Update URL with episode parameter
         updateUrlWithEpisode(episodeSlug);
-        
-        // Auto-scroll to video player when episode changes
-        setTimeout(() => {
-            scrollToVideo();
-        }, 300);
         
         // Save to watch history
         saveToWatchHistory(currentMovie.slug, episodeSlug);
@@ -1383,29 +1459,34 @@ function toggleFavorite() {
 function updateFavoriteButton() {
     const favoriteBtn = document.querySelector('button[onclick="toggleFavorite()"]');
     if (!favoriteBtn) return;
-    
+
+    const setFavoriteState = (isFavorite, label) => {
+        favoriteBtn.innerHTML = `<i class="fas fa-heart mr-2" aria-hidden="true"></i>${label}`;
+        favoriteBtn.classList.toggle('is-active', isFavorite);
+    };
+
     if (!currentMovie) {
-        favoriteBtn.innerHTML = '<i class="fas fa-heart mr-2"></i>Thêm vào yêu thích';
+        setFavoriteState(false, 'Thêm vào yêu thích');
         return;
     }
-    
+
     if (!isUserLoggedIn()) {
-        favoriteBtn.innerHTML = '<i class="fas fa-heart mr-2"></i>Thêm vào yêu thích';
+        setFavoriteState(false, 'Thêm vào yêu thích');
         return;
     }
-    
+
     const user = auth.currentUser;
     const favoritesRef = db.collection('users').doc(user.uid).collection('favorites');
-    
+
     favoritesRef.where('slug', '==', currentMovie.slug).get().then((snapshot) => {
         if (snapshot.empty) {
-            favoriteBtn.innerHTML = '<i class="fas fa-heart mr-2"></i>Thêm vào yêu thích';
+            setFavoriteState(false, 'Thêm vào yêu thích');
         } else {
-            favoriteBtn.innerHTML = '<i class="fas fa-heart mr-2"></i>Bỏ yêu thích';
+            setFavoriteState(true, 'Bỏ yêu thích');
         }
     }).catch((error) => {
         console.error('Error checking favorite status:', error);
-        favoriteBtn.innerHTML = '<i class="fas fa-heart mr-2"></i>Thêm vào yêu thích';
+        setFavoriteState(false, 'Thêm vào yêu thích');
     });
 }
 
@@ -1413,63 +1494,38 @@ function updateFavoriteButton() {
 function updatePinButton(slug, isPinned) {
     const pinBtn = document.querySelector('button[onclick="togglePinMovie()"]');
     if (!pinBtn) return;
-    
+
+    const setPinState = (pinned) => {
+        pinBtn.innerHTML = `<i class="fas fa-thumbtack mr-2" aria-hidden="true"></i>${pinned ? 'Bỏ ghim' : 'Ghim phim'}`;
+        pinBtn.classList.toggle('is-active', pinned);
+    };
+
     if (!currentMovie) {
-        pinBtn.innerHTML = '<i class="fas fa-thumbtack mr-2"></i>Ghim phim';
-        pinBtn.classList.remove('bg-gray-600', 'hover:bg-gray-700');
-        pinBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
+        setPinState(false);
         return;
     }
-    
+
     // Use provided state directly when available (avoids stale Firebase query after toggling)
     if (typeof isPinned === 'boolean') {
-        if (isPinned) {
-            pinBtn.innerHTML = '<i class="fas fa-thumbtack mr-2"></i>Bỏ ghim';
-            pinBtn.classList.remove('bg-yellow-600', 'hover:bg-yellow-700');
-            pinBtn.classList.add('bg-gray-600', 'hover:bg-gray-700');
-        } else {
-            pinBtn.innerHTML = '<i class="fas fa-thumbtack mr-2"></i>Ghim phim';
-            pinBtn.classList.remove('bg-gray-600', 'hover:bg-gray-700');
-            pinBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
-        }
+        setPinState(isPinned);
         return;
     }
-    
+
     if (!isUserLoggedIn()) {
         // Check localStorage for non-logged in users
         const pinnedMovies = JSON.parse(localStorage.getItem('pinnedMovies') || '[]');
-        const isPinned = pinnedMovies.some(pin => pin.slug === currentMovie.slug);
-        
-        if (isPinned) {
-            pinBtn.innerHTML = '<i class="fas fa-thumbtack mr-2"></i>Bỏ ghim';
-            pinBtn.classList.remove('bg-yellow-600', 'hover:bg-yellow-700');
-            pinBtn.classList.add('bg-gray-600', 'hover:bg-gray-700');
-        } else {
-            pinBtn.innerHTML = '<i class="fas fa-thumbtack mr-2"></i>Ghim phim';
-            pinBtn.classList.remove('bg-gray-600', 'hover:bg-gray-700');
-            pinBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
-        }
+        setPinState(pinnedMovies.some(pin => pin.slug === currentMovie.slug));
         return;
     }
-    
+
     const user = auth.currentUser;
     const pinnedRef = db.collection('users').doc(user.uid).collection('pinnedMovies');
-    
+
     pinnedRef.where('slug', '==', currentMovie.slug).get().then((snapshot) => {
-        if (snapshot.empty) {
-            pinBtn.innerHTML = '<i class="fas fa-thumbtack mr-2"></i>Ghim phim';
-            pinBtn.classList.remove('bg-gray-600', 'hover:bg-gray-700');
-            pinBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
-        } else {
-            pinBtn.innerHTML = '<i class="fas fa-thumbtack mr-2"></i>Bỏ ghim';
-            pinBtn.classList.remove('bg-yellow-600', 'hover:bg-yellow-700');
-            pinBtn.classList.add('bg-gray-600', 'hover:bg-gray-700');
-        }
+        setPinState(!snapshot.empty);
     }).catch((error) => {
         console.error('Error checking pin status:', error);
-        pinBtn.innerHTML = '<i class="fas fa-thumbtack mr-2"></i>Ghim phim';
-        pinBtn.classList.remove('bg-gray-600', 'hover:bg-gray-700');
-        pinBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
+        setPinState(false);
     });
 }
 
@@ -1582,7 +1638,8 @@ function toggleCinemaMode() {
             '#breadcrumbSection',
             '#movieHeroSection',
             '#episodesSection',
-            '#movieDescriptionSection',
+            '#movieSideColumn',
+            '#relatedMoviesSection',
         ];
 
         hideSelectors.forEach(selector => {
