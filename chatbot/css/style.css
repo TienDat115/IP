@@ -746,9 +746,6 @@ body {
 	font-size: 12px;
 	background-color: transparent;
 	border-bottom: 1px solid var(--hairline);
-	position: sticky;
-	top: 0;
-	z-index: 1;
 }
 
 .webhook-dropdown-item {
@@ -780,6 +777,109 @@ body {
 	padding: 16px;
 	text-align: center;
 	color: var(--ink-muted);
+}
+
+/* Popup "Webhook gần đây" */
+.swal2-container .recent-webhook-popup.swal2-popup {
+	background-color: var(--ink-card);
+	color: var(--ink-text);
+	border: 1px solid var(--hairline-strong);
+	border-radius: 16px;
+	box-shadow: var(--shadow-menu);
+	padding: 24px;
+}
+
+.swal2-container .recent-webhook-popup .recent-webhook-title {
+	color: var(--ink-text);
+	font-size: 20px;
+	font-weight: 500;
+	margin-bottom: 16px;
+}
+
+.swal2-container .recent-webhook-popup .recent-webhook-html {
+	margin: 0;
+}
+
+.recent-webhook-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-height: 320px;
+	overflow-y: auto;
+	text-align: left;
+}
+
+.recent-webhook-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 8px 12px;
+	border: 0;
+	border-bottom: 1px solid var(--hairline);
+	border-radius: 8px;
+	background-color: transparent;
+	color: var(--ink-text);
+	font-size: 14px;
+	line-height: 1.4;
+	text-align: left;
+	cursor: pointer;
+	transition: background-color 0.16s var(--ease);
+}
+
+.recent-webhook-item:last-child {
+	border-bottom: none;
+}
+
+.recent-webhook-item:hover {
+	background-color: var(--ink-raised);
+}
+
+.recent-webhook-item.selected {
+	background-color: var(--accent-soft);
+	font-weight: 500;
+}
+
+.recent-webhook-item i {
+	flex-shrink: 0;
+	width: 18px;
+	color: var(--ink-muted);
+}
+
+.recent-webhook-item.selected i {
+	color: var(--ink-text);
+}
+
+.recent-webhook-name {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.recent-webhook-time {
+	flex-shrink: 0;
+	color: var(--ink-muted);
+	font-size: 11px;
+	font-weight: 400;
+}
+
+.swal2-container .recent-webhook-popup .swal2-actions .swal2-cancel.btn-secondary {
+	min-height: 40px;
+	padding: 8px 20px;
+	border: 1px solid var(--hairline-strong);
+	border-radius: 10px;
+	background-color: var(--ink-raised);
+	color: var(--ink-text);
+	font-weight: 500;
+	box-shadow: none;
+}
+
+.swal2-container .recent-webhook-popup .swal2-actions .swal2-cancel.btn-secondary:hover,
+.swal2-container .recent-webhook-popup .swal2-actions .swal2-cancel.btn-secondary:focus {
+	background-color: var(--surface-hover);
+	border-color: var(--hairline-strong);
+	color: var(--ink-text);
+	box-shadow: 0 0 0 3px var(--focus-ring-soft);
 }
 
 @media (max-width: 767.98px) {

@@ -244,15 +244,20 @@ async function addRecentWebhook(id, name) {
 }
 
 function renderRecentWebhookItems(recent) {
-	return recent.map((w, i) => `
-		<button type="button" class="list-group-item list-group-item-action d-flex align-items-center gap-2 border-0 ${i === 0 ? 'active' : ''}" 
-				onclick="selectRecentWebhook('${w.id}', '${(w.name || '').replace(/'/g, "\\'")}')" 
-				style="cursor:pointer; padding: 10px 14px; border-radius: 6px; text-align: left; width: 100%; background: ${i === 0 ? '#5865f2' : 'transparent'}; color: ${i === 0 ? '#fff' : '#212529'}; transition: background 0.15s;">
-			<i class="fas fa-clock" style="${i === 0 ? 'color: #fff' : 'color: #6c757d'}; width: 18px;"></i>
-			<span style="flex: 1;">${w.name || 'Webhook ' + w.id}</span>
-			<small style="color: ${i === 0 ? 'rgba(255,255,255,0.7)' : '#999'}; font-size: 11px;">${formatRelativeTime(w.timestamp)}</small>
+	const currentId = document.getElementById("webhookSelect")?.value || "";
+	return recent.map((w) => {
+		const id = String(w.id);
+		const name = w.name || `Webhook ${w.id}`;
+		const selected = id === String(currentId) ? " selected" : "";
+		return `
+		<button type="button" class="recent-webhook-item${selected}"
+				onclick="selectRecentWebhook('${w.id}', '${(w.name || '').replace(/'/g, "\\'")}')">
+			<i class="fas fa-clock" aria-hidden="true"></i>
+			<span class="recent-webhook-name">${name}</span>
+			<small class="recent-webhook-time">${formatRelativeTime(w.timestamp)}</small>
 		</button>
-	`).join('');
+	`;
+	}).join('');
 }
 
 async function showRecentWebhooks() {
@@ -273,11 +278,16 @@ async function showRecentWebhooks() {
 
 	Swal.fire({
 		title: 'Webhook gần đây',
-		html: `<div style="display: flex; flex-direction: column; gap: 4px;">${items}</div>`,
+		html: `<div class="recent-webhook-list">${items}</div>`,
 		showConfirmButton: false,
 		showCancelButton: true,
 		cancelButtonText: 'Đóng',
-		cancelButtonColor: '#6c757d',
+		customClass: {
+			popup: 'recent-webhook-popup',
+			title: 'recent-webhook-title',
+			htmlContainer: 'recent-webhook-html',
+			cancelButton: 'btn btn-secondary',
+		},
 	});
 }
 
