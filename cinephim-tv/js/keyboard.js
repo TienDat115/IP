@@ -50,6 +50,7 @@
                 <div class="vk-tabs" id="vkTabs" data-nav-row="vk-tabs"></div>
                 <div class="vk-keys" id="vkKeys"></div>
                 <div class="vk-foot" data-nav-row="vk-foot">
+                    <button type="button" class="vk-key vk-key-util" data-vk-action="case" aria-label="Chuyển sang chữ thường">ABC / abc</button>
                     <button type="button" class="vk-key vk-key-util" data-vk-action="backspace">${UI.icon('backspace')}<span>Xóa lùi</span></button>
                     <button type="button" class="vk-key vk-key-util" data-vk-action="space">Dấu cách</button>
                     <button type="button" class="vk-key vk-key-util" data-vk-action="clear">Xóa hết</button>
@@ -77,10 +78,21 @@
             const active = session.mode === mode;
             return `<button type="button" class="vk-tab${active ? ' is-active' : ''}" data-vk-mode="${mode}" role="tab" aria-selected="${active}">${MODE_LABELS[mode]}</button>`;
         }).join('');
+        const caseButton = overlay.querySelector('[data-vk-action="case"]');
+        if (caseButton) {
+            caseButton.hidden = session.mode !== 'alpha';
+            caseButton.textContent = session.uppercase ? 'ABC / abc' : 'abc / ABC';
+            caseButton.setAttribute('aria-label', session.uppercase ? 'Chuyển sang chữ thường' : 'Chuyển sang chữ hoa');
+            caseButton.setAttribute('aria-pressed', String(!session.uppercase));
+        }
     }
 
     function renderKeys(focusFirst) {
-        const rows = LAYOUTS[session.mode] || LAYOUTS.alpha;
+        const rows = (LAYOUTS[session.mode] || LAYOUTS.alpha).map((row) =>
+            row.map((key) => session.mode === 'alpha'
+                ? (session.uppercase ? key.toUpperCase() : key.toLowerCase())
+                : key)
+        );
         keysEl.innerHTML = rows.map((row, rowIndex) => {
             const keys = row.map((key, keyIndex) => {
                 const autofocus = focusFirst && rowIndex === 0 && keyIndex === 0 ? ' data-autofocus' : '';
@@ -160,7 +172,11 @@
         const actionBtn = event.target.closest('[data-vk-action]');
         if (actionBtn) {
             const action = actionBtn.getAttribute('data-vk-action');
-            if (action === 'backspace') backspace();
+            if (action === 'case') {
+                session.uppercase = !session.uppercase;
+                renderTabs();
+                renderKeys(true);
+            } else if (action === 'backspace') backspace();
             else if (action === 'space') insertChar(' ');
             else if (action === 'clear') clearValue();
             else if (action === 'done') UI.closeOverlay(overlay);
@@ -213,6 +229,7 @@
             value: initialValue.slice(0, maxLength),
             maxLength,
             mode,
+            uppercase: true,
             title: options.title || 'Nhập nội dung',
             placeholder: options.placeholder || 'Nhập nội dung…',
             onChange: options.onChange || null,
