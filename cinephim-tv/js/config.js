@@ -519,7 +519,15 @@
         return url.toString();
     }
 
+    async function whenReady() {
+        if (API.ready) {
+            try { await API.ready; } catch (e) { /* cấu hình dự phòng đã áp dụng */ }
+        }
+    }
+    API.whenReady = whenReady;
+
     async function getList(path, page = 1, options = {}) {
+        await whenReady();
         const url = buildUrl(path, { page });
         const data = await fetchJSON(url, options);
         if (!isSuccess(data)) throw new Error(data?.msg || data?.message || 'Không tải được danh sách phim.');
@@ -552,11 +560,11 @@
     }
 
     API.getList = getList;
-    API.getNew = (page = 1) => getList(sourceEndpoint('new', '/films/phim-moi-cap-nhat'), page);
-    API.getCategory = (slug, page = 1) => getList(listPathByDim('category', slug), page);
-    API.getCountry = (slug, page = 1) => getList(listPathByDim('country', slug), page);
-    API.getYear = (slug, page = 1) => getList(listPathByDim('year', slug), page);
-    API.getType = (slug, page = 1) => getList(listPathByDim('type', slug), page);
+    API.getNew = async (page = 1) => { await whenReady(); return getList(sourceEndpoint('new', '/films/phim-moi-cap-nhat'), page); };
+    API.getCategory = async (slug, page = 1) => { await whenReady(); return getList(listPathByDim('category', slug), page); };
+    API.getCountry = async (slug, page = 1) => { await whenReady(); return getList(listPathByDim('country', slug), page); };
+    API.getYear = async (slug, page = 1) => { await whenReady(); return getList(listPathByDim('year', slug), page); };
+    API.getType = async (slug, page = 1) => { await whenReady(); return getList(listPathByDim('type', slug), page); };
     API.buildUrl = buildUrl;
     API.listPathByDim = listPathByDim;
     API.isSuccess = isSuccess;
@@ -565,6 +573,7 @@
     API.normalizePagination = normalizePagination;
 
     API.search = async (keyword, page = 1) => {
+        await whenReady();
         const url = buildUrl(sourceEndpoint('search', '/films/search'), { keyword, page });
         const data = await fetchJSON(url);
         if (!isSuccess(data)) throw new Error(data?.msg || 'Không tìm được phim.');
@@ -576,6 +585,7 @@
 
     API.getDetail = async (slug, options = {}) => {
         if (!slug) throw new Error('Thiếu mã phim.');
+        await whenReady();
         const url = buildUrl(`${sourceEndpoint('detail', '/film')}/${encodeURIComponent(slug)}`);
         const data = await fetchJSON(url, options);
         if (!isSuccess(data)) throw new Error(data?.msg || 'Không tải được thông tin phim.');

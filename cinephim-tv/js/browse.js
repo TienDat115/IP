@@ -233,6 +233,7 @@
     }
 
     async function fetchEndpointPage(dim, slugs, page) {
+        if (API.whenReady) await API.whenReady();
         const results = await Promise.allSettled(
             slugs.map((slug) => API.getList(API.listPathByDim(dim, slug), page))
         );
