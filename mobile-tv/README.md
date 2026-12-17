@@ -72,7 +72,7 @@ sửa biến này nếu đặt repo ở ổ/thư mục khác.
 
 ## Đường dẫn APK
 
-- Bản phát hành (đã ký): `dist/CinePhim-TV-1.0.0.apk` (4.100.403 bytes)
+- Bản phát hành (đã ký): `dist/CinePhim-TV-1.0.0.apk` (4.100.939 bytes)
 - Bản build thô từ Gradle:
   - Debug: `android/app/build/outputs/apk/debug/app-debug.apk`
   - Release: `android/app/build/outputs/apk/release/app-release.apk`
@@ -80,7 +80,7 @@ sửa biến này nếu đặt repo ở ổ/thư mục khác.
 SHA-256 của `dist/CinePhim-TV-1.0.0.apk`:
 
 ```
-F646AB541809EFE326B92C8DB0EA9B0E91E492BB2FC307AE86B273D41F833684
+9CD210D416F9FD8DFA29BC97E7A56808E0837FB6B4916BC3924FF63CC314C978
 ```
 
 Cài trên TV / Android box: chép APK vào USB hoặc tải bằng app Downloader, bật

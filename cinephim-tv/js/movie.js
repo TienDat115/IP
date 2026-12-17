@@ -26,6 +26,8 @@
     const playerPrev = document.getElementById('playerPrev');
     const playerNext = document.getElementById('playerNext');
     const playerMouse = document.getElementById('playerMouse');
+    const playerHideToggle = document.getElementById('playerHideToggle');
+    const playerHideLabel = document.getElementById('playerHideLabel');
     const playerExit = document.getElementById('playerExit');
     const pointerEl = document.getElementById('tvPointer');
     const pointerHint = document.getElementById('pointerHint');
@@ -47,6 +49,7 @@
     let playerOpen = false;
     let pointerActive = false;
     let playerToolbarTimer = null;
+    let toolbarLockedHidden = false;
     const PLAYER_TOOLBAR_HIDE_MS = 3000;
 
     window.TVPage = {};
@@ -367,10 +370,30 @@
     }
 
     function showPlayerToolbar() {
-        if (!playerOpen || pointerActive) return;
+        if (!playerOpen || pointerActive || toolbarLockedHidden) return;
         playerToolbar.classList.remove('is-hidden');
         clearPlayerToolbarTimer();
         playerToolbarTimer = setTimeout(hidePlayerToolbar, PLAYER_TOOLBAR_HIDE_MS);
+    }
+
+    function updatePlayerHideToggle() {
+        if (!playerHideToggle) return;
+        playerHideToggle.classList.toggle('is-active', toolbarLockedHidden);
+        playerHideToggle.setAttribute('aria-pressed', String(toolbarLockedHidden));
+        playerHideToggle.setAttribute('aria-label', toolbarLockedHidden ? 'Hiện thanh công cụ' : 'Luôn ẩn thanh công cụ');
+        if (playerHideLabel) playerHideLabel.textContent = toolbarLockedHidden ? 'Hiện thanh' : 'Ẩn luôn';
+    }
+
+    // Khóa ẩn thanh công cụ: không tự hiện lại sau 3 giây và phím mũi tên không đánh thức.
+    // Nhấn OK để mở khóa + hiện thanh; Back vẫn thoát trình phát như thường.
+    function setToolbarLockedHidden(locked) {
+        toolbarLockedHidden = !!locked;
+        updatePlayerHideToggle();
+        if (toolbarLockedHidden) {
+            clearPlayerToolbarTimer();
+            playerToolbar.classList.add('is-hidden');
+            UI.toast('Đã luôn ẩn thanh công cụ. Nhấn OK để hiện lại.', 'info', 2800);
+        }
     }
 
     function playerToolbarVisible() {
@@ -383,6 +406,13 @@
         if (!playerOpen || pointerActive) return false;
         if (key !== 'ArrowUp' && key !== 'ArrowDown' && key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Enter') return false;
         if (window.UI && typeof UI.topOverlay === 'function' && UI.topOverlay() !== playerOverlay) return false;
+        if (toolbarLockedHidden) {
+            if (key === 'Enter') {
+                setToolbarLockedHidden(false);
+                showPlayerToolbar();
+            }
+            return true;
+        }
         const wasHidden = !playerToolbarVisible();
         showPlayerToolbar();
         return wasHidden;
@@ -496,6 +526,8 @@
 
     function handlePlayerClosed() {
         clearPlayerToolbarTimer();
+        toolbarLockedHidden = false;
+        updatePlayerHideToggle();
         const hadPointer = pointerActive;
         playerOpen = false;
         pointerActive = false;
@@ -533,6 +565,17 @@
     playerExit.addEventListener('click', () => {
         if (!playerOverlay.classList.contains('hidden')) UI.closeOverlay(playerOverlay);
     });
+
+    if (playerHideToggle) {
+        playerHideToggle.addEventListener('click', () => {
+            if (toolbarLockedHidden) {
+                setToolbarLockedHidden(false);
+                showPlayerToolbar();
+            } else {
+                setToolbarLockedHidden(true);
+            }
+        });
+    }
 
     /* ------------------------------- Virtual mouse ------------------------- */
 
@@ -632,7 +675,7 @@
         }
     }, true);
     playerOverlay.addEventListener('mousemove', () => {
-        if (playerOpen && !pointerActive) showPlayerToolbar();
+        if (playerOpen && !pointerActive && !toolbarLockedHidden) showPlayerToolbar();
     });
 
     /* --------------------------------- Notes ------------------------------- */
