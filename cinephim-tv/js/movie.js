@@ -46,6 +46,8 @@
     let activeEpisode = null;
     let playerOpen = false;
     let pointerActive = false;
+    let playerToolbarTimer = null;
+    const PLAYER_TOOLBAR_HIDE_MS = 3000;
 
     window.TVPage = {};
 
@@ -351,6 +353,41 @@
         return !!(tv && typeof tv.enterPointerMode === 'function');
     }
 
+    /* Thanh công cụ trình phát tự ẩn sau 3 giây như player TV */
+    function clearPlayerToolbarTimer() {
+        if (playerToolbarTimer) {
+            clearTimeout(playerToolbarTimer);
+            playerToolbarTimer = null;
+        }
+    }
+
+    function hidePlayerToolbar() {
+        clearPlayerToolbarTimer();
+        if (playerOpen && !pointerActive) playerToolbar.classList.add('is-hidden');
+    }
+
+    function showPlayerToolbar() {
+        if (!playerOpen || pointerActive) return;
+        playerToolbar.classList.remove('is-hidden');
+        clearPlayerToolbarTimer();
+        playerToolbarTimer = setTimeout(hidePlayerToolbar, PLAYER_TOOLBAR_HIDE_MS);
+    }
+
+    function playerToolbarVisible() {
+        return !playerToolbar.classList.contains('is-hidden');
+    }
+
+    // Phím D-pad/OK khi thanh đang ẩn: hiện lại và nuốt phím (tránh kích hoạt nút không thấy).
+    // Khi thanh đang hiện: chỉ đặt lại hẹn giờ 3 giây rồi để Nav xử lý bình thường.
+    function handlePlayerToolbarKey(key) {
+        if (!playerOpen || pointerActive) return false;
+        if (key !== 'ArrowUp' && key !== 'ArrowDown' && key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Enter') return false;
+        if (window.UI && typeof UI.topOverlay === 'function' && UI.topOverlay() !== playerOverlay) return false;
+        const wasHidden = !playerToolbarVisible();
+        showPlayerToolbar();
+        return wasHidden;
+    }
+
     function updatePlayerButtons({ keepFocus = true } = {}) {
         if (!activeEpisode) return;
         const list = servers();
@@ -430,7 +467,7 @@
         if (!playerOpen) {
             playerOpen = true;
             pointerActive = false;
-            playerToolbar.classList.remove('is-hidden');
+            showPlayerToolbar();
             playerMouse.classList.remove('is-active');
             const freshEpisodeBtn = episodeGrid.querySelector(`.episode-btn[data-episode-index="${episodeIndex}"]`);
             const returnFocusEl = (options.returnFocus && options.returnFocus.isConnected)
@@ -443,6 +480,7 @@
             });
             updatePlayerButtons({ keepFocus: false });
         } else {
+            showPlayerToolbar();
             updatePlayerButtons({ keepFocus: true });
         }
 
@@ -457,6 +495,7 @@
     }
 
     function handlePlayerClosed() {
+        clearPlayerToolbarTimer();
         const hadPointer = pointerActive;
         playerOpen = false;
         pointerActive = false;
@@ -504,6 +543,7 @@
             return;
         }
         pointerActive = true;
+        clearPlayerToolbarTimer();
         playerToolbar.classList.add('is-hidden');
         playerMouse.classList.add('is-active');
         pointerEl.classList.add('is-active');
@@ -513,7 +553,7 @@
         } catch (err) {
             console.warn('Không bật được chuột ảo:', err);
             pointerActive = false;
-            playerToolbar.classList.remove('is-hidden');
+            showPlayerToolbar();
             playerMouse.classList.remove('is-active');
             pointerEl.classList.remove('is-active');
             pointerHint.classList.remove('is-visible');
@@ -535,7 +575,7 @@
             }
             return;
         }
-        playerToolbar.classList.remove('is-hidden');
+        showPlayerToolbar();
         if (!fromNative) {
             const tv = getTvRemote();
             if (tv && typeof tv.exitPointerMode === 'function') {
@@ -574,6 +614,26 @@
         if (action === 'next' && !playerNext.disabled) playerNext.click();
         else if (action === 'prev' && !playerPrev.disabled) playerPrev.click();
     };
+
+    // Hiện lại thanh công cụ khi nhấn D-pad/OK lúc thanh đang ẩn (app native gọi __tvKey,
+    // bàn phím vật lý chạy qua DOM capture trước Nav).
+    const baseTvKey = window.__tvKey;
+    if (typeof baseTvKey === 'function') {
+        window.__tvKey = function (key) {
+            if (handlePlayerToolbarKey(key)) return true;
+            return baseTvKey(key);
+        };
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (handlePlayerToolbarKey(event.key)) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    }, true);
+    playerOverlay.addEventListener('mousemove', () => {
+        if (playerOpen && !pointerActive) showPlayerToolbar();
+    });
 
     /* --------------------------------- Notes ------------------------------- */
 

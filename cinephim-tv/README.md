@@ -36,6 +36,7 @@ Không dùng framework/CSS ngoài: chỉ HTML/CSS/JS thuần + Firebase compat S
 - **Back / Esc**: đóng overlay/bàn phím/trình phát → quay lại trang trước → ở trang chủ hỏi thoát ứng dụng.
 - **Bàn phím ảo**: chọn ô nhập bất kỳ (readonly, `data-vk`) để mở; có tab Chữ cái / Số / Ký hiệu, nút chuyển chữ hoa/thường, Xóa lùi / Dấu cách / Xóa hết / Xong. Có thể gõ phím vật lý khi đang focus ô nhập.
 - **Chuột ảo** (trong trình phát, trên app Android TV): bấm “Chuột ảo” để native chuyển D-pad thành con trỏ chuột trên iframe; nhấn Back để thoát chuột ảo. Trên trình duyệt desktop sẽ hiện thông báo và dùng chuột trực tiếp.
+- **Thanh công cụ trình phát**: tự ẩn sau 3 giây khi xem phim; nhấn D-pad/OK hoặc di chuột để hiện lại (phím đầu tiên khi thanh đang ẩn chỉ hiện thanh, không kích hoạt nút).
 - **Phím media** (nếu remote có): Next/Prev chuyển tập khi đang mở trình phát.
 
 ## Lưu ý nghiệp vụ
