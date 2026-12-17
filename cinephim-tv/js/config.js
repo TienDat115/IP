@@ -388,8 +388,12 @@
 
     function normalizeMovie(item) {
         if (!item) return null;
-        const poster = normalizeImageUrl(item.poster_url || item.thumb_url || '');
-        const thumb = normalizeImageUrl(item.thumb_url || item.poster_url || '');
+        const imageField = API.currentSource?.image_field;
+        const rawImage = imageField
+            ? (item[imageField] || '')
+            : (item.thumb_url || item.poster_url || '');
+        const poster = normalizeImageUrl(rawImage);
+        const thumb = poster;
         const name = item.name || item.title || '';
         const movie = {
             name,

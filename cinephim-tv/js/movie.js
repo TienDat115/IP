@@ -302,7 +302,7 @@
             episodeGrid.innerHTML = '';
             return;
         }
-        episodeGrid.innerHTML = (server.items || []).map((ep, i) => {
+        episodeGrid.innerHTML = (server.items || []).map((ep, i) => ({ ep, i })).reverse().map(({ ep, i }) => {
             const current = isEpisodeCurrent(selectedServerIndex, i);
             return `<button type="button" class="episode-btn${current ? ' is-current' : ''}" data-episode-index="${i}" title="${esc(ep.name || '')}">${esc(ep.name || ('Tập ' + (i + 1)))}</button>`;
         }).join('');
