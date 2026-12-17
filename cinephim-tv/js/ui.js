@@ -9,6 +9,7 @@
         search: '<circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/>',
         library: '<path d="M6 4h12v16l-6-3.5L6 20z"/>',
         server: '<rect x="4" y="5" width="16" height="6" rx="2"/><rect x="4" y="13" width="16" height="6" rx="2"/><path d="M8 8h.01M8 16h.01"/>',
+        swap: '<path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/>',
         link: '<path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/>',
         user: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/>',
         heart: '<path d="M12 20.5 4.3 13a5.2 5.2 0 0 1 7.4-7.3l.3.3.3-.3a5.2 5.2 0 0 1 7.4 7.3z"/>',
@@ -79,6 +80,11 @@
                     <span class="brand-text"><span class="brand-name">CinePhim</span><span class="brand-tv">TV</span></span>
                 </a>
                 <nav class="main-nav" aria-label="Điều hướng chính">${navHtml}</nav>
+                <button type="button" id="sourceButton" class="source-btn" aria-label="Đổi nguồn phim" aria-haspopup="dialog">
+                    <span class="source-btn-icon">${icon('swap')}</span>
+                    <span class="source-label" id="sourceLabel">NguonC</span>
+                    ${icon('chevronDown')}
+                </button>
                 <button type="button" id="accountButton" class="account-btn" aria-label="Đăng nhập" aria-haspopup="dialog">
                     <span class="account-avatar" id="accountAvatar">${icon('user')}</span>
                     <span class="account-label" id="accountLabel">Đăng nhập</span>
@@ -112,8 +118,22 @@
                 </div>
             </div>`;
 
+        const source = document.createElement('div');
+        source.id = 'sourceOverlay';
+        source.className = 'overlay hidden';
+        source.setAttribute('aria-hidden', 'true');
+        source.innerHTML = `
+            <div class="modal-card source-card" role="dialog" aria-modal="true" aria-labelledby="sourceTitle">
+                <button type="button" class="modal-close" data-source-close aria-label="Đóng">${icon('close')}</button>
+                <p class="eyebrow">Nguồn dữ liệu phim</p>
+                <h2 id="sourceTitle">Chọn nguồn phim</h2>
+                <p class="account-sub">Đang dùng nguồn <span class="source-current-name" id="sourceCurrentName">NguonC</span>. Đổi nguồn sẽ tải lại trang chủ.</p>
+                <div class="source-list" id="sourceList" role="radiogroup" aria-label="Danh sách nguồn phim"></div>
+            </div>`;
+
         document.body.appendChild(account);
         document.body.appendChild(confirm);
+        document.body.appendChild(source);
 
         const toastRoot = document.createElement('div');
         toastRoot.id = 'toastRoot';
@@ -121,7 +141,7 @@
         toastRoot.setAttribute('aria-live', 'polite');
         document.body.appendChild(toastRoot);
 
-        UI.overlays.push(account, confirm);
+        UI.overlays.push(account, confirm, source);
     }
 
     /* ------------------------------ Toast ----------------------------------- */
@@ -502,6 +522,84 @@
         btn.addEventListener('click', UI.openAccount);
     }
 
+    /* --------------------------- Source picker ------------------------------- */
+
+    function enabledSourceKeys() {
+        if (!window.API || !API.SOURCES) return [];
+        return Object.keys(API.SOURCES).filter((key) => API.isSourceEnabled(key));
+    }
+
+    function currentSourceName() {
+        if (window.API && API.currentSource && API.currentSource.name) return API.currentSource.name;
+        return (window.API && API.currentSourceKey) || 'NguonC';
+    }
+
+    function updateSourceButton() {
+        const btn = document.getElementById('sourceButton');
+        const label = document.getElementById('sourceLabel');
+        if (!btn) return;
+        if (enabledSourceKeys().length < 2) {
+            btn.hidden = true;
+            return;
+        }
+        btn.hidden = false;
+        const name = currentSourceName();
+        if (label) label.textContent = name;
+        btn.setAttribute('aria-label', `Đổi nguồn phim, đang dùng ${name}`);
+    }
+
+    function renderSourceList() {
+        const list = document.getElementById('sourceList');
+        const currentNameEl = document.getElementById('sourceCurrentName');
+        if (!list) return;
+        if (currentNameEl) currentNameEl.textContent = currentSourceName();
+        list.innerHTML = enabledSourceKeys().map((key) => {
+            const source = API.SOURCES[key];
+            const isCurrent = key === API.currentSourceKey;
+            return `
+                <button type="button" class="source-item${isCurrent ? ' is-active' : ''}" role="radio" aria-checked="${isCurrent}" data-source-key="${esc(key)}"${isCurrent ? ' data-autofocus' : ''}>
+                    <span class="source-item-icon">${icon('server')}</span>
+                    <span>${esc(source.name || key)}</span>
+                    ${isCurrent ? `<span class="source-check">${icon('check')}</span>` : ''}
+                </button>`;
+        }).join('');
+    }
+
+    UI.openSourcePicker = function () {
+        const overlay = document.getElementById('sourceOverlay');
+        if (!overlay) return;
+        renderSourceList();
+        UI.openOverlay(overlay, {
+            initialFocus: overlay.querySelector('.source-item.is-active, .source-item') || undefined,
+            returnFocus: document.getElementById('sourceButton') || undefined
+        });
+    };
+
+    function bindSourceButton() {
+        const btn = document.getElementById('sourceButton');
+        if (!btn) return;
+        btn.addEventListener('click', UI.openSourcePicker);
+    }
+
+    function bindSourceOverlay() {
+        const overlay = document.getElementById('sourceOverlay');
+        if (!overlay) return;
+        overlay.addEventListener('click', (event) => {
+            if (event.target.closest('[data-source-close]')) {
+                UI.closeOverlay(overlay);
+                return;
+            }
+            const item = event.target.closest('[data-source-key]');
+            if (!item) return;
+            const key = item.getAttribute('data-source-key');
+            if (!key || key === (window.API && API.currentSourceKey)) {
+                UI.closeOverlay(overlay);
+                return;
+            }
+            if (window.API && API.setSource(key)) updateSourceButton();
+        });
+    }
+
     /* ----------------------------- Shell init ------------------------------- */
 
     UI.initShell = function () {
@@ -516,6 +614,10 @@
         buildOverlays();
         bindAccountButton();
         bindAccountOverlay();
+        bindSourceButton();
+        bindSourceOverlay();
+        updateSourceButton();
+        if (window.API && API.ready) API.ready.then(updateSourceButton).catch(() => {});
 
         const confirmOverlay = document.getElementById('confirmOverlay');
         if (confirmOverlay) {

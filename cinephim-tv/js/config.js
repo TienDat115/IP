@@ -68,6 +68,32 @@
                 category: '/categories',
                 country: '/countries'
             }
+        },
+        kkphim: {
+            name: 'KKPhim',
+            base: 'https://phimapi.com',
+            image_cdn: 'https://phimimg.com',
+            image_field: 'poster_url',
+            endpoints: {
+                new: '/danh-sach/phim-moi-cap-nhat',
+                search: '/v1/api/tim-kiem',
+                detail: '/phim',
+                category: '/the-loai',
+                country: '/quoc-gia'
+            }
+        },
+        vsmov: {
+            name: 'VSMOV',
+            base: 'https://vsmov.com/api',
+            image_cdn: '',
+            image_field: 'thumb_url',
+            endpoints: {
+                new: '/danh-sach/phim-moi-cap-nhat',
+                search: '/tim-kiem',
+                detail: '/phim',
+                category: '/the-loai',
+                country: '/quoc-gia'
+            }
         }
     };
 
@@ -136,16 +162,45 @@
         })
         .then((sources) => {
             API.SOURCES = sources && typeof sources === 'object' ? sources : FALLBACK_SOURCES;
-            const isEnabled = (key) => !!(API.SOURCES[key] && !API.SOURCES[key].disabled);
             let key = safeGetStorage(SOURCE_KEY_STORAGE) || 'nguonc';
-            if (!isEnabled(key)) key = Object.keys(API.SOURCES).find(isEnabled) || 'nguonc';
-            API.currentSourceKey = key;
-            API.currentSource = API.SOURCES[key] || FALLBACK_SOURCES.nguonc;
-            API.apiBase = API.currentSource.base || FALLBACK_SOURCES.nguonc.base;
+            if (!API.SOURCES[key] || API.SOURCES[key].disabled) {
+                key = Object.keys(API.SOURCES).find((k) => API.SOURCES[k] && !API.SOURCES[k].disabled) || 'nguonc';
+            }
+            API.applySource(key);
             API.configured = true;
-            safeSetStorage(SOURCE_KEY_STORAGE, key);
+            safeSetStorage(SOURCE_KEY_STORAGE, API.currentSourceKey);
             return API;
         });
+
+    /* --------------------------- Source switching ---------------------------- */
+
+    API.isSourceEnabled = function (key) {
+        return !!(key && API.SOURCES[key] && !API.SOURCES[key].disabled);
+    };
+
+    API.applySource = function (key) {
+        API.currentSourceKey = key;
+        API.currentSource = API.SOURCES[key] || FALLBACK_SOURCES[key] || FALLBACK_SOURCES.nguonc;
+        API.apiBase = API.currentSource.base || FALLBACK_SOURCES.nguonc.base;
+        return API.currentSource;
+    };
+
+    API.setSource = function (key) {
+        if (!API.isSourceEnabled(key)) return false;
+        safeSetStorage(SOURCE_KEY_STORAGE, key);
+        API.applySource(key);
+        if (/(^|\/)(index\.html)?$/.test(window.location.pathname)) {
+            window.location.reload();
+        } else {
+            window.location.href = 'index.html';
+        }
+        return true;
+    };
+
+    function sourceEndpoint(name, fallbackPath) {
+        const endpoints = API.currentSource && API.currentSource.endpoints;
+        return (endpoints && endpoints[name]) || fallbackPath;
+    }
 
     /* ----------------------------- Text helpers ----------------------------- */
 
@@ -429,11 +484,13 @@
     function normalizePagination(data) {
         if (!data) return { current_page: 1, total_page: 1, total_items: 0, items_per_page: 10 };
         const p = data.paginate || data.pagination || data.data?.params?.pagination || data.params?.pagination || data.meta || {};
+        const totalItems = Number(p.total_items || p.totalItems || 0) || 0;
+        const perPage = Number(p.items_per_page || p.itemsPerPage || p.totalItemsPerPage || 10) || 10;
         return {
             current_page: Number(p.current_page || p.currentPage || 1) || 1,
-            total_page: Number(p.total_page || p.totalPages || 1) || 1,
-            total_items: Number(p.total_items || p.totalItems || 0) || 0,
-            items_per_page: Number(p.items_per_page || p.itemsPerPage || p.totalItemsPerPage || 10) || 10
+            total_page: Number(p.total_page || p.totalPages || 0) || (totalItems && perPage ? Math.ceil(totalItems / perPage) : 1),
+            total_items: totalItems,
+            items_per_page: perPage
         };
     }
 
@@ -472,15 +529,30 @@
 
     function listPathByDim(dim, slug) {
         const value = encodeURIComponent(slug);
+        const key = API.currentSourceKey;
+        if (key === 'kkphim') {
+            if (dim === 'category') return `/v1/api/the-loai/${value}`;
+            if (dim === 'country') return `/v1/api/quoc-gia/${value}`;
+            if (dim === 'year') return `/v1/api/nam/${value}`;
+            if (dim === 'type') return `/danh-sach/${value}`;
+            return sourceEndpoint('new', '/danh-sach/phim-moi-cap-nhat');
+        }
+        if (key === 'vsmov') {
+            if (dim === 'category') return `${sourceEndpoint('category', '/the-loai')}/${value}`;
+            if (dim === 'country') return `${sourceEndpoint('country', '/quoc-gia')}/${value}`;
+            if (dim === 'year') return `/nam/${value}`;
+            if (dim === 'type') return `/danh-sach/${value}`;
+            return sourceEndpoint('new', '/danh-sach/phim-moi-cap-nhat');
+        }
         if (dim === 'category') return `/films/the-loai/${value}`;
         if (dim === 'country') return `/films/quoc-gia/${value}`;
         if (dim === 'year') return `/films/nam-phat-hanh/${value}`;
         if (dim === 'type') return `/films/danh-sach/${value}`;
-        return '/films/phim-moi-cap-nhat';
+        return sourceEndpoint('new', '/films/phim-moi-cap-nhat');
     }
 
     API.getList = getList;
-    API.getNew = (page = 1) => getList('/films/phim-moi-cap-nhat', page);
+    API.getNew = (page = 1) => getList(sourceEndpoint('new', '/films/phim-moi-cap-nhat'), page);
     API.getCategory = (slug, page = 1) => getList(listPathByDim('category', slug), page);
     API.getCountry = (slug, page = 1) => getList(listPathByDim('country', slug), page);
     API.getYear = (slug, page = 1) => getList(listPathByDim('year', slug), page);
@@ -493,7 +565,7 @@
     API.normalizePagination = normalizePagination;
 
     API.search = async (keyword, page = 1) => {
-        const url = buildUrl(`/films/search`, { keyword, page });
+        const url = buildUrl(sourceEndpoint('search', '/films/search'), { keyword, page });
         const data = await fetchJSON(url);
         if (!isSuccess(data)) throw new Error(data?.msg || 'Không tìm được phim.');
         return {
@@ -504,7 +576,7 @@
 
     API.getDetail = async (slug, options = {}) => {
         if (!slug) throw new Error('Thiếu mã phim.');
-        const url = buildUrl(`/film/${encodeURIComponent(slug)}`);
+        const url = buildUrl(`${sourceEndpoint('detail', '/film')}/${encodeURIComponent(slug)}`);
         const data = await fetchJSON(url, options);
         if (!isSuccess(data)) throw new Error(data?.msg || 'Không tải được thông tin phim.');
         const raw = data.movie || data.item || data.data?.item || data.data?.movie || null;
@@ -528,8 +600,8 @@
             const items = (Array.isArray(rawItems) ? rawItems : []).map((ep, index) => ({
                 name: ep.name || `Tập ${index + 1}`,
                 slug: ep.slug || `tap-${index + 1}`,
-                embed: ep.embed || ep.link_embed || ep.m3u8 || '',
-                m3u8: ep.m3u8 || ''
+                embed: ep.embed || ep.link_embed || ep.m3u8 || ep.link_m3u8 || '',
+                m3u8: ep.m3u8 || ep.link_m3u8 || ''
             })).filter((ep) => ep.embed || ep.m3u8);
             return {
                 server_name: server.server_name || server.name || `Server ${serverIndex + 1}`,

@@ -12,6 +12,32 @@
         "category": "/categories",
         "country": "/countries"
       }
+    },
+    "kkphim": {
+      "name": "KKPhim",
+      "base": "https://phimapi.com",
+      "image_cdn": "https://phimimg.com",
+      "image_field": "poster_url",
+      "endpoints": {
+        "new": "/danh-sach/phim-moi-cap-nhat",
+        "search": "/v1/api/tim-kiem",
+        "detail": "/phim",
+        "category": "/the-loai",
+        "country": "/quoc-gia"
+      }
+    },
+    "vsmov": {
+      "name": "VSMOV",
+      "base": "https://vsmov.com/api",
+      "image_cdn": "",
+      "image_field": "thumb_url",
+      "endpoints": {
+        "new": "/danh-sach/phim-moi-cap-nhat",
+        "search": "/tim-kiem",
+        "detail": "/phim",
+        "category": "/the-loai",
+        "country": "/quoc-gia"
+      }
     }
   }
 }
