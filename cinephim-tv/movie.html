@@ -8,6 +8,15 @@
     <link rel="stylesheet" href="css/tv.css">
 </head>
 <body data-page="movie">
+    <div id="appSplash" role="status" aria-label="Đang đồng bộ dữ liệu">
+        <div class="app-splash-inner">
+            <div class="app-splash-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg></div>
+            <p class="app-splash-title">CinePhim <span>TV</span></p>
+            <span class="app-splash-spinner" aria-hidden="true"></span>
+            <p class="app-splash-text">Đang đồng bộ dữ liệu…</p>
+            <p class="app-splash-status" id="appSplashStatus">Đang kết nối Firebase…</p>
+        </div>
+    </div>
     <header id="appHeader"></header>
 
     <main class="page" id="moviePage">

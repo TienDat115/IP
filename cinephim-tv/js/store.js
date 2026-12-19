@@ -142,6 +142,16 @@
     let authSeq = 0;
     let initialized = false;
 
+    // Resolve đúng 1 lần khi chu kỳ đồng bộ đầu tiên kết thúc (màn hình loading chờ tín hiệu này).
+    let readyResolved = false;
+    let resolveReady = null;
+    const readyPromise = new Promise((resolve) => { resolveReady = resolve; });
+    function markReady() {
+        if (readyResolved) return;
+        readyResolved = true;
+        try { resolveReady(Store); } catch (err) { /* ignore */ }
+    }
+
     function isLoggedIn() {
         return !!(state.user && db);
     }
@@ -211,7 +221,7 @@
             state.syncing = true;
             emit('auth');
             if (!db) state.syncing = false;
-            if (!db) return;
+            if (!db) { markReady(); return; }
             try {
                 const cloud = await loadCloudData(user.uid);
                 if (seq !== authSeq) return;
@@ -227,6 +237,7 @@
             if (seq !== authSeq) return;
             state.syncing = false;
             emit('data');
+            markReady();
             return;
         }
         state.user = null;
@@ -234,12 +245,14 @@
         applyLocalToState();
         emit('auth');
         emit('data');
+        markReady();
     }
 
     function initFirebase() {
         if (!window.firebase || !firebase.apps || !firebase.apps.length) {
             state.authReady = true;
             state.firebaseAvailable = false;
+            markReady();
             return;
         }
         try {
@@ -254,12 +267,14 @@
                     state.syncing = false;
                     state.authReady = true;
                     emit('data');
+                    markReady();
                 });
             }, (err) => {
                 console.warn('Firebase auth error:', err);
                 state.authReady = true;
                 state.firebaseAvailable = false;
                 emit('auth');
+                markReady();
             });
         } catch (err) {
             console.warn('Không khởi tạo được Firebase trên trang này:', err);
@@ -268,6 +283,7 @@
             state.user = null;
             db = null;
             auth = null;
+            markReady();
         }
     }
 
@@ -295,6 +311,7 @@
     const Store = {
         KEYS,
         state,
+        ready: readyPromise,
         init() {
             if (initialized) return Promise.resolve(Store);
             initialized = true;

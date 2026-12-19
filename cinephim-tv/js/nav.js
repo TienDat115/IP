@@ -47,6 +47,26 @@
         });
     }
 
+    // Bản tối ưu cho vòng nóng: đo rect 1 lần cho mọi ứng viên và tái sử dụng,
+    // tránh getComputedStyle + đo lại rect cho từng phần tử ở mỗi lần bấm phím.
+    function getMeasuredFocusable(root) {
+        if (!root) return { list: [], rects: new Map(), set: new Set() };
+        const nodes = root.querySelectorAll(FOCUSABLE_SELECTOR);
+        const list = [];
+        const rects = new Map();
+        for (const el of nodes) {
+            if (!el.isConnected || el.disabled) continue;
+            if (el.closest('[inert]')) continue;
+            if (el.getAttribute('aria-hidden') === 'true') continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.width > 1 && rect.height > 1) {
+                list.push(el);
+                rects.set(el, rect);
+            }
+        }
+        return { list, rects, set: new Set(list) };
+    }
+
     function rowIdOf(el) {
         if (!el) return null;
         const row = el.closest('[data-nav-row]');
@@ -64,8 +84,9 @@
     }
 
     function scrollIntoView(el) {
+        // Tức thì thay vì smooth: focus và khung hình luôn khớp nhau khi bấm nhanh liên tục.
         try {
-            el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+            el.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' });
         } catch (err) {
             try { el.scrollIntoView(); } catch (e) { /* ignore */ }
         }
@@ -139,33 +160,87 @@
         return Math.max(0, a - b);
     }
 
+    // Nhóm ứng viên theo hàng (data-nav-row, hoặc hàng thị giác theo top cho lưới không có data-nav-row)
+    // rồi chỉ lấy hàng gần nhất theo chiều dọc để thu hẹp số ứng viên phải chấm điểm.
+    function nearestRowCandidates(all, rects, curRect, curCenterY, direction) {
+        const groups = new Map();
+        for (const el of all) {
+            const rect = rects.get(el);
+            const key = rowIdOf(el) || ('__y' + Math.round(rect.top));
+            let group = groups.get(key);
+            if (!group) {
+                group = { minTop: rect.top, maxBottom: rect.bottom, els: [] };
+                groups.set(key, group);
+            }
+            if (rect.top < group.minTop) group.minTop = rect.top;
+            if (rect.bottom > group.maxBottom) group.maxBottom = rect.bottom;
+            group.els.push(el);
+        }
+
+        const curKey = rowIdOf(current) || ('__y' + Math.round(curRect.top));
+        let bestGroup = null;
+        let bestGap = Infinity;
+        for (const [key, group] of groups) {
+            if (key === curKey) continue;
+            const centerY = (group.minTop + group.maxBottom) / 2;
+            if (direction === 'down' && centerY <= curCenterY + 2) continue;
+            if (direction === 'up' && centerY >= curCenterY - 2) continue;
+            const gap = direction === 'down'
+                ? group.minTop - curRect.bottom
+                : curRect.top - group.maxBottom;
+            if (gap < bestGap) {
+                bestGap = gap;
+                bestGroup = group;
+            }
+        }
+        return bestGroup ? bestGroup.els : null;
+    }
+
     function chooseBest(direction) {
         const scope = getScope();
-        const all = getFocusable(scope);
+        const measured = getMeasuredFocusable(scope);
+        const all = measured.list;
         if (!all.length) return null;
-        if (!current || !current.isConnected || !all.includes(current)) {
+        if (!current || !current.isConnected || !measured.set.has(current)) {
             return all[0];
         }
 
-        const curRect = current.getBoundingClientRect();
+        const curRect = measured.rects.get(current) || current.getBoundingClientRect();
         const curCenterX = curRect.left + curRect.width / 2;
         const curCenterY = curRect.top + curRect.height / 2;
         const curRow = rowIdOf(current);
         const vertical = direction === 'up' || direction === 'down';
 
+        // Chiều dọc: ưu tiên quét hàng gần nhất; không có ứng viên thì quét toàn bộ như cũ.
+        let candidates = all;
+        if (vertical) {
+            const nearest = nearestRowCandidates(all, measured.rects, curRect, curCenterY, direction);
+            if (nearest && nearest.length) candidates = nearest;
+        }
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const found = scanCandidates(candidates, measured, direction, curRect, curCenterX, curCenterY, curRow, vertical);
+            if (found) return found;
+            if (candidates === all) return null;
+            candidates = all;
+        }
+        return null;
+    }
+
+    function scanCandidates(candidates, measured, direction, curRect, curCenterX, curCenterY, curRow, vertical) {
         let best = null;
         let bestScore = Infinity;
 
-        for (const el of all) {
+        for (const el of candidates) {
             if (el === current) continue;
             const rowId = rowIdOf(el);
             if (vertical && rowId && rowId !== curRow) {
                 const mem = memory.get(rowId);
                 // Nếu hàng đã có phần tử nhớ và phần tử đó còn hiệu lực, chỉ xét nó để quay lại đúng cột cũ.
-                if (mem && mem !== el && all.includes(mem)) continue;
+                if (mem && mem !== el && measured.set.has(mem)) continue;
             }
 
-            const rect = el.getBoundingClientRect();
+            const rect = measured.rects.get(el);
             const centerX = rect.left + rect.width / 2;
             const centerY = rect.top + rect.height / 2;
             let eligible = false;
@@ -228,6 +303,12 @@
     }
 
     function handleKey(key, event) {
+        // Splash đồng bộ Firebase còn hiện: không điều hướng/ẩn phía sau.
+        const splash = document.getElementById('appSplash');
+        if (splash && !splash.classList.contains('is-hidden')) {
+            if (event) event.preventDefault();
+            return true;
+        }
         if (event && (event.ctrlKey || event.metaKey || event.altKey)) return false;
 
         if (NAV_KEYS[key]) {

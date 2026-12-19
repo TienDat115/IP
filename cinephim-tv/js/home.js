@@ -239,6 +239,9 @@
             pinnedRow.innerHTML = '';
         }
 
+        // Hàng vừa dựng lại toàn bộ: bỏ bộ nhớ cột cũ của Nav để không trỏ tới phần tử đã bị thay.
+        if (window.Nav && typeof Nav.refreshMemory === 'function') Nav.refreshMemory();
+
         if ((focusWasInContinue || focusWasInPinned) && window.Nav && (!Nav.current || !Nav.current.isConnected)) {
             Nav.ensureFocus();
         }

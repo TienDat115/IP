@@ -87,7 +87,6 @@
                 </button>
                 <button type="button" id="accountButton" class="account-btn" aria-label="Đăng nhập" aria-haspopup="dialog">
                     <span class="account-avatar" id="accountAvatar">${icon('user')}</span>
-                    <span class="account-label" id="accountLabel">Đăng nhập</span>
                 </button>
             </div>`;
     }
@@ -325,19 +324,18 @@
         if (!btn) return;
         const user = window.Store ? Store.state.user : null;
         const avatar = document.getElementById('accountAvatar');
-        const label = document.getElementById('accountLabel');
         if (user) {
             const email = user.email || 'Tài khoản';
             const first = email.charAt(0).toUpperCase() || 'U';
             btn.classList.add('is-user');
-            avatar.textContent = first;
-            label.textContent = email;
+            if (avatar) avatar.textContent = first;
             btn.setAttribute('aria-label', 'Tài khoản: ' + email);
+            btn.setAttribute('title', email);
         } else {
             btn.classList.remove('is-user');
-            avatar.innerHTML = icon('user');
-            label.textContent = 'Đăng nhập';
+            if (avatar) avatar.innerHTML = icon('user');
             btn.setAttribute('aria-label', 'Đăng nhập');
+            btn.setAttribute('title', 'Đăng nhập');
         }
     }
 
@@ -602,9 +600,34 @@
 
     /* ----------------------------- Shell init ------------------------------- */
 
+    // Màn hình chờ: hiện sẵn trong HTML, chỉ tắt khi Store đồng bộ Firebase xong.
+    function hideSplash() {
+        const splash = document.getElementById('appSplash');
+        if (!splash || splash.classList.contains('is-hidden')) return;
+        splash.classList.add('is-hidden');
+        setTimeout(() => {
+            if (splash.parentNode) splash.parentNode.removeChild(splash);
+            if (window.Nav && (!Nav.current || !Nav.current.isConnected)) Nav.ensureFocus();
+        }, 400);
+    }
+
+    function bindSplash() {
+        const splash = document.getElementById('appSplash');
+        if (!splash) return;
+        const statusEl = document.getElementById('appSplashStatus');
+        document.addEventListener('store:change', () => {
+            if (!statusEl || !window.Store) return;
+            if (Store.state.syncing) statusEl.textContent = 'Đang đồng bộ dữ liệu từ Firebase…';
+        });
+        if (window.Store && Store.ready) Store.ready.then(hideSplash, hideSplash);
+        else hideSplash();
+    }
+
     UI.initShell = function () {
         if (UI._initialized) return;
         UI._initialized = true;
+
+        bindSplash();
 
         const header = document.getElementById('appHeader');
         if (header) {
