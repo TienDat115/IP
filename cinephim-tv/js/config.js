@@ -185,10 +185,16 @@
         return API.currentSource;
     };
 
-    API.setSource = function (key) {
+    // Chỉ lưu + áp dụng nguồn, không điều hướng (trang gọi tự điều hướng tiếp sau khi đổi nguồn).
+    API.rememberSource = function (key) {
         if (!API.isSourceEnabled(key)) return false;
         safeSetStorage(SOURCE_KEY_STORAGE, key);
         API.applySource(key);
+        return true;
+    };
+
+    API.setSource = function (key) {
+        if (!API.rememberSource(key)) return false;
         if (/(^|\/)(index\.html)?$/.test(window.location.pathname)) {
             window.location.reload();
         } else {

@@ -13,6 +13,10 @@
 
     let current = null;
     const memory = new Map(); // nav row id -> last focused element
+    // Chống xử lý trùng 1 lần bấm vật lý qua cả 2 đường: DOM keydown và cầu nối native __tvKey.
+    let lastNavKey = '';
+    let lastNavAt = 0;
+    let lastNavFromEvent = false;
     const NAV_KEYS = {
         ArrowUp: 'up',
         ArrowDown: 'down',
@@ -310,6 +314,22 @@
             return true;
         }
         if (event && (event.ctrlKey || event.metaKey || event.altKey)) return false;
+
+        // Cùng một phím từ cả 2 nguồn khác nhau (keydown + __tvKey) trong thời gian ngắn chỉ tính 1 lần;
+        // lặp phím từ cùng một nguồn (giữ phím) vẫn đi qua bình thường.
+        if (NAV_KEYS[key] || key === 'Enter') {
+            const now = Date.now();
+            const fromEvent = !!event;
+            if (lastNavKey === key && lastNavFromEvent !== fromEvent && now - lastNavAt < 60) return true;
+            lastNavKey = key;
+            lastNavAt = now;
+            lastNavFromEvent = fromEvent;
+        }
+
+        // Bàn phím ảo đang mở: để bàn phím tự điều hướng theo lưới hàng-cột.
+        if ((NAV_KEYS[key]) && window.VirtualKeyboard && typeof VirtualKeyboard.handleKey === 'function' && VirtualKeyboard.handleKey(key)) {
+            return true;
+        }
 
         if (NAV_KEYS[key]) {
             if (event) event.preventDefault();

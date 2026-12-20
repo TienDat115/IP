@@ -210,7 +210,7 @@
                     total_episodes: item.total_episodes || ''
                 };
                 return Card.posterCard(movie, {
-                    href: `movie.html?slug=${encodeURIComponent(item.movieSlug)}&play=1`,
+                    href: `movie.html?slug=${encodeURIComponent(item.movieSlug)}`,
                     episodeLabel: item.episodeName || 'Tập đã xem',
                     meta: window.formatWatchTime(item.watchedAt)
                 });
@@ -250,6 +250,12 @@
     document.addEventListener('store:change', () => {
         if (storeRenderTimer) clearTimeout(storeRenderTimer);
         storeRenderTimer = setTimeout(renderStoreRows, 60);
+    });
+
+    // Phim đã xem/đã ghim ở nguồn khác: hỏi chuyển nguồn trước khi mở (chỉ ở 2 hàng này).
+    ['rowContinue', 'rowPinned'].forEach((id) => {
+        const section = document.getElementById(id);
+        if (section) section.addEventListener('click', (event) => { UI.interceptSourceMismatch(event); }, true);
     });
 
     /* ---------------------------- New movies ------------------------------ */

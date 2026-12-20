@@ -530,6 +530,13 @@
         getHistoryForMovie(slug) {
             return state.watchHistory.find((item) => item.movieSlug === slug) || null;
         },
+        // Nguồn ưu tiên của phim: nguồn đã xem gần nhất, chưa xem thì nguồn lúc ghim.
+        getPreferredSource(slug) {
+            const hist = state.watchHistory.find((item) => item.movieSlug === slug);
+            if (hist && hist.source) return hist.source;
+            const pin = state.pinnedMovies.find((item) => item.slug === slug);
+            return (pin && pin.source) || '';
+        },
         async removeHistory(movieSlug) {
             state.watchHistory = state.watchHistory.filter((item) => item.movieSlug !== movieSlug);
             emit('data', { reason: 'history' });

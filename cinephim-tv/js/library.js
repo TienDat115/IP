@@ -78,6 +78,12 @@
         if (event.target.closest('[data-sync-action]')) UI.openAccount();
     });
 
+    // Tab Đã xem/Đã ghim: hỏi chuyển nguồn trước khi mở phim thuộc nguồn khác.
+    content.addEventListener('click', (event) => {
+        if (activeTab !== 'history' && activeTab !== 'pinned') return;
+        UI.interceptSourceMismatch(event);
+    }, true);
+
     tabsEl.addEventListener('click', (event) => {
         const btn = event.target.closest('[data-tab]');
         if (!btn) return;
@@ -118,15 +124,15 @@
                     if (item.watchedAt) meta.push(window.formatWatchTime(item.watchedAt));
                     return `
                         <div class="lib-item">
-                            <a class="lib-poster" href="movie.html?slug=${encodeURIComponent(item.movieSlug)}&play=1" tabindex="-1" aria-hidden="true">
+                            <a class="lib-poster" href="movie.html?slug=${encodeURIComponent(item.movieSlug)}" tabindex="-1" aria-hidden="true">
                                 <img src="${esc(poster)}" alt="" loading="lazy" onerror="imgFallback(this)">
                             </a>
                             <div class="lib-info">
-                                <a class="lib-title" href="movie.html?slug=${encodeURIComponent(item.movieSlug)}&play=1">${esc(title)}</a>
+                                <a class="lib-title" href="movie.html?slug=${encodeURIComponent(item.movieSlug)}">${esc(title)}</a>
                                 <div class="lib-meta">${meta.join(' • ')}</div>
                             </div>
                             <div class="lib-actions">
-                                <a class="btn btn-primary btn-sm" href="movie.html?slug=${encodeURIComponent(item.movieSlug)}&play=1">${UI.icon('play')}<span>Xem tiếp</span></a>
+                                <a class="btn btn-primary btn-sm" href="movie.html?slug=${encodeURIComponent(item.movieSlug)}">${UI.icon('play')}<span>Xem tiếp</span></a>
                                 <button type="button" class="btn btn-secondary btn-sm" data-action="remove-history" data-slug="${esc(item.movieSlug)}" aria-label="Xóa khỏi lịch sử: ${esc(title)}">${UI.icon('trash')}<span>Xóa</span></button>
                             </div>
                         </div>`;

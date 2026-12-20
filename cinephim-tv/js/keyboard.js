@@ -146,6 +146,70 @@
         applyValue('');
     }
 
+    /* ------------------------- Điều hướng lưới riêng ------------------------ */
+    // Hàng tab + các hàng phím + hàng chức năng dưới cùng, theo đúng thứ tự render.
+    function gridRows() {
+        if (!overlay) return [];
+        const rows = [];
+        const tabs = tabsEl ? Array.from(tabsEl.querySelectorAll('.vk-tab')) : [];
+        if (tabs.length) rows.push(tabs);
+        if (keysEl) {
+            keysEl.querySelectorAll('.vk-row').forEach((row) => {
+                const keys = Array.from(row.querySelectorAll('.vk-key'));
+                if (keys.length) rows.push(keys);
+            });
+        }
+        const foot = Array.from(overlay.querySelectorAll('.vk-foot .vk-key')).filter((el) => !el.hidden);
+        if (foot.length) rows.push(foot);
+        return rows;
+    }
+
+    function moveGrid(direction) {
+        const rows = gridRows();
+        if (!rows.length) return;
+        const currentEl = (window.Nav && Nav.current) || document.activeElement;
+        let r = -1;
+        let c = -1;
+        for (let i = 0; i < rows.length && r === -1; i++) {
+            const idx = rows[i].indexOf(currentEl);
+            if (idx !== -1) { r = i; c = idx; }
+        }
+        if (r === -1) {
+            const first = (keysEl && keysEl.querySelector('.vk-key')) || rows[0][0];
+            if (first && window.Nav) Nav.focus(first, { scroll: false });
+            return;
+        }
+        let target = null;
+        if (direction === 'left') {
+            target = rows[r][Math.max(0, c - 1)];
+        } else if (direction === 'right') {
+            target = rows[r][Math.min(rows[r].length - 1, c + 1)];
+        } else {
+            const nr = direction === 'up' ? r - 1 : r + 1;
+            if (nr < 0 || nr >= rows.length) return;
+            // Chọn phím ở hàng mới có tâm ngang gần với phím hiện tại nhất (tối đa ~10 phím, không quét toàn trang).
+            const curRect = rows[r][c].getBoundingClientRect();
+            const curCenterX = curRect.left + curRect.width / 2;
+            let bestDist = Infinity;
+            for (const el of rows[nr]) {
+                const rect = el.getBoundingClientRect();
+                const dist = Math.abs(rect.left + rect.width / 2 - curCenterX);
+                if (dist < bestDist) { bestDist = dist; target = el; }
+            }
+        }
+        if (target && target !== currentEl && window.Nav) Nav.focus(target, { scroll: false });
+    }
+
+    // Nav uỷ quyền phím mũi tên cho bàn phím khi bàn phím đang là overlay trên cùng.
+    function handleNavKey(key) {
+        if (!session || !overlay || overlay.classList.contains('hidden')) return false;
+        if (window.UI && UI.topOverlay && UI.topOverlay() !== overlay) return false;
+        const dirs = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+        if (!dirs[key]) return false;
+        moveGrid(dirs[key]);
+        return true;
+    }
+
     function switchMode(mode) {
         if (!session || !LAYOUTS[mode]) return;
         session.mode = mode;
@@ -252,6 +316,7 @@
 
     const VirtualKeyboard = {
         open,
+        handleKey: handleNavKey,
         openForInput(input) {
             if (!input) return;
             const label = input.getAttribute('data-vk-title') ||

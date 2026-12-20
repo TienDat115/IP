@@ -113,6 +113,7 @@
                 <p id="confirmMessage"></p>
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" id="confirmCancel">Hủy</button>
+                    <button type="button" class="btn btn-secondary" id="confirmExtra" hidden></button>
                     <button type="button" class="btn btn-primary" id="confirmOk">Đồng ý</button>
                 </div>
             </div>`;
@@ -260,6 +261,7 @@
         overlay.querySelector('#confirmMessage').textContent = message;
         const cancelBtn = overlay.querySelector('#confirmCancel');
         const okBtn = overlay.querySelector('#confirmOk');
+        const extraBtn = overlay.querySelector('#confirmExtra');
         const iconBox = overlay.querySelector('#confirmIcon');
         cancelBtn.textContent = cancelText;
         okBtn.textContent = confirmText;
@@ -267,6 +269,10 @@
         iconBox.className = `confirm-icon ${danger ? 'is-danger' : 'is-info'}`;
         iconBox.innerHTML = icon(danger ? 'warning' : 'info');
         cancelBtn.style.display = options.hideCancel ? 'none' : '';
+        if (extraBtn) {
+            extraBtn.hidden = !options.extraText;
+            if (options.extraText) extraBtn.textContent = options.extraText;
+        }
 
         return new Promise((resolve) => {
             let settled = false;
@@ -286,6 +292,7 @@
             });
             cancelBtn.onclick = () => finish(false);
             okBtn.onclick = () => finish(true);
+            if (extraBtn) extraBtn.onclick = () => finish('extra');
         });
     };
 
@@ -298,6 +305,46 @@
             focusConfirm: true,
             danger: false
         });
+    };
+
+    // Chặn mở phim thuộc nguồn khác (đã xem/ghim ở nguồn đó): hỏi chuyển nguồn, mở ở nguồn hiện tại, hoặc huỷ.
+    // Trả true nếu đã chặn điều hướng mặc định (kể cả khi người dùng huỷ).
+    UI.interceptSourceMismatch = async function (event) {
+        const anchor = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+        if (!anchor) return false;
+        let url;
+        try { url = new URL(anchor.href); } catch (err) { return false; }
+        if (!/(^|\/)movie\.html$/.test(url.pathname)) return false;
+        const slug = url.searchParams.get('slug');
+        if (!slug || !window.Store || typeof Store.getPreferredSource !== 'function' || !window.API) return false;
+
+        // Kiểm tra đồng bộ trước để preventDefault kịp trước hành động mặc định của trình duyệt.
+        const quickSrc = Store.getPreferredSource(slug);
+        if (!quickSrc || quickSrc === API.currentSourceKey) return false;
+        event.preventDefault();
+
+        if (API.whenReady) { try { await API.whenReady(); } catch (err) { /* dùng cấu hình hiện có */ } }
+        const src = Store.getPreferredSource(slug);
+        if (!src || src === API.currentSourceKey || !API.isSourceEnabled(src)) {
+            window.location.href = anchor.href;
+            return true;
+        }
+
+        const targetName = (API.SOURCES[src] && API.SOURCES[src].name) || src;
+        const currentName = (API.currentSource && API.currentSource.name) || API.currentSourceKey;
+        const choice = await UI.confirm({
+            title: 'Chuyển nguồn phim?',
+            message: `Bạn đã xem phim này ở nguồn ${targetName}, hiện đang dùng nguồn ${currentName}.`,
+            confirmText: `Chuyển sang ${targetName}`,
+            cancelText: 'Huỷ',
+            extraText: 'Mở ở nguồn hiện tại'
+        });
+        if (choice === true) {
+            if (API.rememberSource(src)) window.location.href = anchor.href;
+        } else if (choice === 'extra') {
+            window.location.href = anchor.href;
+        }
+        return true;
     };
 
     UI.confirmExit = async function () {
