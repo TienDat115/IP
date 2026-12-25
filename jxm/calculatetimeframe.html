@@ -769,17 +769,20 @@
 
 			.data-table {
 				width: 100%;
-				border-collapse: collapse;
+				/* separate thay collapse: nền th sticky bị lỗi repaint (xuyên chữ) khi collapse */
+				border-collapse: separate;
+				border-spacing: 0;
 				font-variant-numeric: tabular-nums;
 			}
 
 			.data-table th {
 				position: sticky;
 				top: 0;
-				z-index: 1;
-				padding: 0 0 8px;
+				z-index: 2;
+				/* padding-top 20px nằm trong box của th để nền che cả dải trên chữ khi dính */
+				padding: 20px 0 8px;
 				background: var(--surface);
-				box-shadow: inset 0 -1px 0 var(--line);
+				border-bottom: 1px solid var(--line);
 				font-size: 12px;
 				font-weight: 500;
 				color: var(--ink-3);
@@ -889,6 +892,16 @@
 				max-height: 65vh;
 				overflow-y: auto;
 				padding: 20px 24px;
+			}
+
+			/* Modal thông tin mở cấp: bỏ padding-top để th sticky dính sát mép trên vùng cuộn
+			   (padding-top của th đã bù lại khoảng đệm này) */
+			#gameInfoModal .modal-body {
+				padding-top: 0;
+			}
+
+			#gameInfoModal .modal-note {
+				margin-top: 20px;
 			}
 
 			.modal-footer {
@@ -1038,6 +1051,10 @@
 			}
 
 			.converter-result {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
 				margin-top: 8px;
 				min-height: 72px;
 				padding: 12px;
@@ -1048,6 +1065,23 @@
 				overflow-wrap: anywhere;
 				font-size: 14px;
 				font-variant-numeric: tabular-nums;
+			}
+
+			.converter-copy-btn {
+				flex: 0 0 auto;
+			}
+
+			.converter-copy-btn:disabled {
+				opacity: 0.45;
+				cursor: not-allowed;
+			}
+
+			.converter-swap-btn {
+				flex: 0 0 auto;
+				align-self: center;
+				height: 30px;
+				padding: 0 10px;
+				font-size: 12px;
 			}
 
 			@media (max-width: 960px) {
@@ -1351,46 +1385,112 @@
 
 			<div id="chuyen-doi-thoi-gian" role="tabpanel" aria-labelledby="tab-chuyen-doi-thoi-gian" hidden>
 				<div class="converter-grid">
-					<article class="panel converter-card">
+					<article class="panel converter-card" data-from-unit="Ngày" data-to-unit="Giây" data-from-example="Ví dụ: 1" data-to-example="Ví dụ: 86400" data-reversed="false">
 						<div class="panel-head">
 							<h2>Ngày → Giây</h2>
+							<button type="button" class="btn btn-quiet converter-swap-btn" title="Đảo chiều chuyển đổi" aria-label="Đảo chiều chuyển đổi"><i class="bi bi-arrow-left-right"></i>Đảo chiều</button>
 						</div>
 						<div class="field">
-							<label class="field-label" for="daysInput">Nhập số ngày:</label>
+							<label class="field-label converter-input-label" for="daysInput">Nhập số ngày:</label>
 							<input type="number" class="input" id="daysInput" placeholder="Ví dụ: 1" />
 						</div>
 						<button type="button" class="btn btn-accent btn-block" id="btnDaysToSeconds">Chuyển đổi</button>
 						<p class="form-error converter-error d-none" id="daysError" role="alert"></p>
 						<span class="converter-result-label">Kết quả:</span>
-						<div class="converter-result" id="daysToSecondsResult" aria-live="polite"></div>
+						<div class="converter-result">
+							<span id="daysToSecondsResult" aria-live="polite"></span>
+							<button type="button" class="btn btn-quiet copy-btn converter-copy-btn" data-copy-target="daysToSecondsResult" disabled>Copy</button>
+						</div>
 					</article>
 
-					<article class="panel converter-card">
+					<article class="panel converter-card" data-from-unit="Giờ" data-to-unit="Giây" data-from-example="Ví dụ: 2" data-to-example="Ví dụ: 7200" data-reversed="false">
 						<div class="panel-head">
 							<h2>Giờ → Giây</h2>
+							<button type="button" class="btn btn-quiet converter-swap-btn" title="Đảo chiều chuyển đổi" aria-label="Đảo chiều chuyển đổi"><i class="bi bi-arrow-left-right"></i>Đảo chiều</button>
 						</div>
 						<div class="field">
-							<label class="field-label" for="hoursInput">Nhập số giờ:</label>
+							<label class="field-label converter-input-label" for="hoursInput">Nhập số giờ:</label>
 							<input type="number" class="input" id="hoursInput" placeholder="Ví dụ: 2" />
 						</div>
 						<button type="button" class="btn btn-accent btn-block" id="btnHoursToSeconds">Chuyển đổi</button>
 						<p class="form-error converter-error d-none" id="hoursError" role="alert"></p>
 						<span class="converter-result-label">Kết quả:</span>
-						<div class="converter-result" id="hoursToSecondsResult" aria-live="polite"></div>
+						<div class="converter-result">
+							<span id="hoursToSecondsResult" aria-live="polite"></span>
+							<button type="button" class="btn btn-quiet copy-btn converter-copy-btn" data-copy-target="hoursToSecondsResult" disabled>Copy</button>
+						</div>
 					</article>
 
-					<article class="panel converter-card">
+					<article class="panel converter-card" data-from-unit="Phút" data-to-unit="Giây" data-from-example="Ví dụ: 30" data-to-example="Ví dụ: 1800" data-reversed="false">
 						<div class="panel-head">
 							<h2>Phút → Giây</h2>
+							<button type="button" class="btn btn-quiet converter-swap-btn" title="Đảo chiều chuyển đổi" aria-label="Đảo chiều chuyển đổi"><i class="bi bi-arrow-left-right"></i>Đảo chiều</button>
 						</div>
 						<div class="field">
-							<label class="field-label" for="minutesInput">Nhập số phút:</label>
+							<label class="field-label converter-input-label" for="minutesInput">Nhập số phút:</label>
 							<input type="number" class="input" id="minutesInput" placeholder="Ví dụ: 30" />
 						</div>
 						<button type="button" class="btn btn-accent btn-block" id="btnMinutesToSeconds">Chuyển đổi</button>
 						<p class="form-error converter-error d-none" id="minutesError" role="alert"></p>
 						<span class="converter-result-label">Kết quả:</span>
-						<div class="converter-result" id="minutesToSecondsResult" aria-live="polite"></div>
+						<div class="converter-result">
+							<span id="minutesToSecondsResult" aria-live="polite"></span>
+							<button type="button" class="btn btn-quiet copy-btn converter-copy-btn" data-copy-target="minutesToSecondsResult" disabled>Copy</button>
+						</div>
+					</article>
+
+					<article class="panel converter-card" data-from-unit="Ngày" data-to-unit="Phút" data-from-example="Ví dụ: 1" data-to-example="Ví dụ: 1440" data-reversed="false">
+						<div class="panel-head">
+							<h2>Ngày → Phút</h2>
+							<button type="button" class="btn btn-quiet converter-swap-btn" title="Đảo chiều chuyển đổi" aria-label="Đảo chiều chuyển đổi"><i class="bi bi-arrow-left-right"></i>Đảo chiều</button>
+						</div>
+						<div class="field">
+							<label class="field-label converter-input-label" for="daysToMinutesInput">Nhập số ngày:</label>
+							<input type="number" class="input" id="daysToMinutesInput" placeholder="Ví dụ: 1" />
+						</div>
+						<button type="button" class="btn btn-accent btn-block" id="btnDaysToMinutes">Chuyển đổi</button>
+						<p class="form-error converter-error d-none" id="daysToMinutesError" role="alert"></p>
+						<span class="converter-result-label">Kết quả:</span>
+						<div class="converter-result">
+							<span id="daysToMinutesResult" aria-live="polite"></span>
+							<button type="button" class="btn btn-quiet copy-btn converter-copy-btn" data-copy-target="daysToMinutesResult" disabled>Copy</button>
+						</div>
+					</article>
+
+					<article class="panel converter-card" data-from-unit="Giờ" data-to-unit="Phút" data-from-example="Ví dụ: 2" data-to-example="Ví dụ: 120" data-reversed="false">
+						<div class="panel-head">
+							<h2>Giờ → Phút</h2>
+							<button type="button" class="btn btn-quiet converter-swap-btn" title="Đảo chiều chuyển đổi" aria-label="Đảo chiều chuyển đổi"><i class="bi bi-arrow-left-right"></i>Đảo chiều</button>
+						</div>
+						<div class="field">
+							<label class="field-label converter-input-label" for="hoursToMinutesInput">Nhập số giờ:</label>
+							<input type="number" class="input" id="hoursToMinutesInput" placeholder="Ví dụ: 2" />
+						</div>
+						<button type="button" class="btn btn-accent btn-block" id="btnHoursToMinutes">Chuyển đổi</button>
+						<p class="form-error converter-error d-none" id="hoursToMinutesError" role="alert"></p>
+						<span class="converter-result-label">Kết quả:</span>
+						<div class="converter-result">
+							<span id="hoursToMinutesResult" aria-live="polite"></span>
+							<button type="button" class="btn btn-quiet copy-btn converter-copy-btn" data-copy-target="hoursToMinutesResult" disabled>Copy</button>
+						</div>
+					</article>
+
+					<article class="panel converter-card" data-from-unit="Ngày" data-to-unit="Giờ" data-from-example="Ví dụ: 1" data-to-example="Ví dụ: 24" data-reversed="false">
+						<div class="panel-head">
+							<h2>Ngày → Giờ</h2>
+							<button type="button" class="btn btn-quiet converter-swap-btn" title="Đảo chiều chuyển đổi" aria-label="Đảo chiều chuyển đổi"><i class="bi bi-arrow-left-right"></i>Đảo chiều</button>
+						</div>
+						<div class="field">
+							<label class="field-label converter-input-label" for="daysToHoursInput">Nhập số ngày:</label>
+							<input type="number" class="input" id="daysToHoursInput" placeholder="Ví dụ: 1" />
+						</div>
+						<button type="button" class="btn btn-accent btn-block" id="btnDaysToHours">Chuyển đổi</button>
+						<p class="form-error converter-error d-none" id="daysToHoursError" role="alert"></p>
+						<span class="converter-result-label">Kết quả:</span>
+						<div class="converter-result">
+							<span id="daysToHoursResult" aria-live="polite"></span>
+							<button type="button" class="btn btn-quiet copy-btn converter-copy-btn" data-copy-target="daysToHoursResult" disabled>Copy</button>
+						</div>
 					</article>
 
 					<article class="panel converter-card wide">
@@ -1404,7 +1504,10 @@
 						<button type="button" class="btn btn-accent btn-block" id="btnSecondsToHMS">Chuyển đổi</button>
 						<p class="form-error converter-error d-none" id="secondsError" role="alert"></p>
 						<span class="converter-result-label">Kết quả:</span>
-						<div class="converter-result" id="secondsToHMSResult" aria-live="polite"></div>
+						<div class="converter-result">
+							<span id="secondsToHMSResult" aria-live="polite"></span>
+							<button type="button" class="btn btn-quiet copy-btn converter-copy-btn" data-copy-target="secondsToHMSResult" disabled>Copy</button>
+						</div>
 					</article>
 
 					<article class="panel converter-card wide">
@@ -1422,7 +1525,10 @@
 						</div>
 						<p class="form-error converter-error d-none" id="customError" role="alert"></p>
 						<span class="converter-result-label">Kết quả:</span>
-						<div class="converter-result" id="customTimeResult" aria-live="polite"></div>
+						<div class="converter-result">
+							<span id="customTimeResult" aria-live="polite"></span>
+							<button type="button" class="btn btn-quiet copy-btn converter-copy-btn" data-copy-target="customTimeResult" disabled>Copy</button>
+						</div>
 					</article>
 				</div>
 			</div>
@@ -2462,56 +2568,106 @@
 
 				// ==================== Chuyển đổi thời gian ====================
 
+				function getConverterCopyButton(resultId) {
+					return document.querySelector(`[data-copy-target="${resultId}"]`);
+				}
+
 				function showConverterError(errorId, resultId, message) {
 					var errorEl = document.getElementById(errorId);
 					var resultEl = document.getElementById(resultId);
+					var copyBtn = getConverterCopyButton(resultId);
 					if (errorEl) {
 						errorEl.textContent = message;
 						errorEl.classList.remove("d-none");
 					}
-					if (resultEl) resultEl.innerHTML = "";
+					if (resultEl) resultEl.textContent = "";
+					if (copyBtn) copyBtn.disabled = true;
 				}
 
-				function setConverterResult(errorId, resultId, html) {
+				// Khung kết quả chỉ hiện giá trị số tính được (không kèm đơn vị/câu chữ)
+				function setConverterResult(errorId, resultId, value) {
 					var errorEl = document.getElementById(errorId);
+					var copyBtn = getConverterCopyButton(resultId);
 					if (errorEl) errorEl.classList.add("d-none");
-					document.getElementById(resultId).innerHTML = html;
+					// Số thập phân (thường từ chiều đổi ngược) làm tròn tối đa 6 chữ số, bỏ số 0 thừa
+					var text = typeof value === "number" && !Number.isInteger(value)
+						? parseFloat(value.toFixed(6)).toString()
+						: String(value);
+					document.getElementById(resultId).textContent = text;
+					if (copyBtn) copyBtn.disabled = false;
 				}
 
-				function escapeConverterText(str) {
-					var div = document.createElement("div");
-					div.textContent = String(str);
-					return div.innerHTML;
+				// 6 ô chuyển đổi đầu hỗ trợ đổi ngược bằng nút Đảo chiều (data-reversed trên thẻ)
+				function isConverterReversed(inputId) {
+					var input = document.getElementById(inputId);
+					var card = input ? input.closest(".converter-card") : null;
+					return Boolean(card && card.dataset.reversed === "true");
 				}
 
 				function convertDaysToSeconds() {
+					var reversed = isConverterReversed("daysInput");
 					var days = parseFloat(document.getElementById("daysInput").value);
 					if (isNaN(days)) {
-						showConverterError("daysError", "daysToSecondsResult", "Vui lòng nhập số ngày hợp lệ");
+						showConverterError("daysError", "daysToSecondsResult", reversed ? "Vui lòng nhập số giây hợp lệ" : "Vui lòng nhập số ngày hợp lệ");
 						return;
 					}
-					var seconds = days * 24 * 60 * 60;
-					setConverterResult("daysError", "daysToSecondsResult", `<strong>${days}</strong> ngày = <strong>${seconds}</strong> giây`);
+					var seconds = reversed ? days / (24 * 60 * 60) : days * 24 * 60 * 60;
+					setConverterResult("daysError", "daysToSecondsResult", seconds);
 				}
 
 				function convertHoursToSeconds() {
+					var reversed = isConverterReversed("hoursInput");
 					var hours = parseFloat(document.getElementById("hoursInput").value);
 					if (isNaN(hours)) {
-						showConverterError("hoursError", "hoursToSecondsResult", "Vui lòng nhập số giờ hợp lệ");
+						showConverterError("hoursError", "hoursToSecondsResult", reversed ? "Vui lòng nhập số giây hợp lệ" : "Vui lòng nhập số giờ hợp lệ");
 						return;
 					}
-					var seconds = hours * 60 * 60;
-					setConverterResult("hoursError", "hoursToSecondsResult", `<strong>${hours}</strong> giờ = <strong>${seconds}</strong> giây`);
+					var seconds = reversed ? hours / (60 * 60) : hours * 60 * 60;
+					setConverterResult("hoursError", "hoursToSecondsResult", seconds);
 				}
 
 				function convertMinutesToSeconds() {
+					var reversed = isConverterReversed("minutesInput");
 					var minutes = parseFloat(document.getElementById("minutesInput").value);
 					if (isNaN(minutes)) {
-						showConverterError("minutesError", "minutesToSecondsResult", "Vui lòng nhập số phút hợp lệ");
+						showConverterError("minutesError", "minutesToSecondsResult", reversed ? "Vui lòng nhập số giây hợp lệ" : "Vui lòng nhập số phút hợp lệ");
 						return;
 					}
-					var seconds = minutes * 60;
-					setConverterResult("minutesError", "minutesToSecondsResult", `<strong>${minutes}</strong> phút = <strong>${seconds}</strong> giây`);
+					var seconds = reversed ? minutes / 60 : minutes * 60;
+					setConverterResult("minutesError", "minutesToSecondsResult", seconds);
+				}
+
+				function convertDaysToMinutes() {
+					var reversed = isConverterReversed("daysToMinutesInput");
+					var days = parseFloat(document.getElementById("daysToMinutesInput").value);
+					if (isNaN(days)) {
+						showConverterError("daysToMinutesError", "daysToMinutesResult", reversed ? "Vui lòng nhập số phút hợp lệ" : "Vui lòng nhập số ngày hợp lệ");
+						return;
+					}
+					var minutes = reversed ? days / (24 * 60) : days * 24 * 60;
+					setConverterResult("daysToMinutesError", "daysToMinutesResult", minutes);
+				}
+
+				function convertHoursToMinutes() {
+					var reversed = isConverterReversed("hoursToMinutesInput");
+					var hours = parseFloat(document.getElementById("hoursToMinutesInput").value);
+					if (isNaN(hours)) {
+						showConverterError("hoursToMinutesError", "hoursToMinutesResult", reversed ? "Vui lòng nhập số phút hợp lệ" : "Vui lòng nhập số giờ hợp lệ");
+						return;
+					}
+					var minutes = reversed ? hours / 60 : hours * 60;
+					setConverterResult("hoursToMinutesError", "hoursToMinutesResult", minutes);
+				}
+
+				function convertDaysToHours() {
+					var reversed = isConverterReversed("daysToHoursInput");
+					var amount = parseFloat(document.getElementById("daysToHoursInput").value);
+					if (isNaN(amount)) {
+						showConverterError("daysToHoursError", "daysToHoursResult", reversed ? "Vui lòng nhập số giờ hợp lệ" : "Vui lòng nhập số ngày hợp lệ");
+						return;
+					}
+					var hours = reversed ? amount / 24 : amount * 24;
+					setConverterResult("daysToHoursError", "daysToHoursResult", hours);
 				}
 
 				function convertSecondsToHMS() {
@@ -2525,12 +2681,7 @@
 					var minutes = Math.floor((totalSeconds % 3600) / 60);
 					var seconds = totalSeconds % 60;
 
-					var result = `${totalSeconds} giây = `;
-					if (hours > 0) result += `${hours} giờ `;
-					if (minutes > 0 || hours > 0) result += `${minutes} phút `;
-					result += `${seconds} giây`;
-
-					setConverterResult("secondsError", "secondsToHMSResult", `<strong>${result}</strong>`);
+					setConverterResult("secondsError", "secondsToHMSResult", `${hours}:${pad2(minutes)}:${pad2(seconds)}`);
 				}
 
 				function parseCustomTime() {
@@ -2558,30 +2709,80 @@
 					var parsed = parseCustomTime();
 					if (!parsed) return;
 					var totalSeconds = parsed.hours * 3600 + parsed.minutes * 60 + parsed.seconds;
-					setConverterResult("customError", "customTimeResult", `<strong>${escapeConverterText(parsed.timeString)}</strong> = <strong>${totalSeconds}</strong> giây`);
+					setConverterResult("customError", "customTimeResult", totalSeconds);
 				}
 
 				function convertToMinutes() {
 					var parsed = parseCustomTime();
 					if (!parsed) return;
 					var totalMinutes = parsed.hours * 60 + parsed.minutes + parsed.seconds / 60;
-					setConverterResult("customError", "customTimeResult", `<strong>${escapeConverterText(parsed.timeString)}</strong> = <strong>${totalMinutes.toFixed(2).replace(/\.?0+$/, "")}</strong> phút`);
+					setConverterResult("customError", "customTimeResult", totalMinutes.toFixed(2).replace(/\.?0+$/, ""));
 				}
 
 				function convertToHours() {
 					var parsed = parseCustomTime();
 					if (!parsed) return;
 					var totalHours = parsed.hours + parsed.minutes / 60 + parsed.seconds / 3600;
-					setConverterResult("customError", "customTimeResult", `<strong>${escapeConverterText(parsed.timeString)}</strong> = <strong>${totalHours.toFixed(4).replace(/\.?0+$/, "")}</strong> giờ`);
+					setConverterResult("customError", "customTimeResult", totalHours.toFixed(4).replace(/\.?0+$/, ""));
 				}
 
 				document.getElementById("btnDaysToSeconds").addEventListener("click", convertDaysToSeconds);
 				document.getElementById("btnHoursToSeconds").addEventListener("click", convertHoursToSeconds);
 				document.getElementById("btnMinutesToSeconds").addEventListener("click", convertMinutesToSeconds);
+				document.getElementById("btnDaysToMinutes").addEventListener("click", convertDaysToMinutes);
+				document.getElementById("btnHoursToMinutes").addEventListener("click", convertHoursToMinutes);
+				document.getElementById("btnDaysToHours").addEventListener("click", convertDaysToHours);
 				document.getElementById("btnSecondsToHMS").addEventListener("click", convertSecondsToHMS);
 				document.getElementById("btnToSeconds").addEventListener("click", convertToSeconds);
 				document.getElementById("btnToMinutes").addEventListener("click", convertToMinutes);
 				document.getElementById("btnToHours").addEventListener("click", convertToHours);
+
+				// Nút Đảo chiều của 6 ô đầu: đổi chiều tính, tiêu đề, nhãn ô nhập và placeholder; xóa kết quả cũ
+				document.querySelectorAll(".converter-swap-btn").forEach(function (btn) {
+					btn.addEventListener("click", function () {
+						var card = btn.closest(".converter-card");
+						if (!card) return;
+						var reversed = card.dataset.reversed !== "true";
+						card.dataset.reversed = String(reversed);
+						var fromUnit = card.dataset.fromUnit;
+						var toUnit = card.dataset.toUnit;
+						var inputUnit = reversed ? toUnit : fromUnit;
+						var outputUnit = reversed ? fromUnit : toUnit;
+
+						var title = card.querySelector("h2");
+						if (title) title.textContent = `${inputUnit} → ${outputUnit}`;
+						var label = card.querySelector(".converter-input-label");
+						if (label) label.textContent = `Nhập số ${inputUnit.toLowerCase()}:`;
+						var input = card.querySelector("input");
+						if (input) input.placeholder = reversed ? card.dataset.toExample : card.dataset.fromExample;
+
+						var result = card.querySelector(".converter-result span");
+						if (result) result.textContent = "";
+						var error = card.querySelector(".converter-error");
+						if (error) error.classList.add("d-none");
+						var copyBtn = card.querySelector(".converter-copy-btn");
+						if (copyBtn) copyBtn.disabled = true;
+					});
+				});
+
+				document.querySelectorAll(".converter-copy-btn").forEach(function (btn) {
+					btn.addEventListener("click", async function () {
+						var valueEl = document.getElementById(btn.dataset.copyTarget);
+						var value = valueEl ? valueEl.textContent.trim() : "";
+						if (!value) return;
+						try {
+							await copyText(value);
+							btn.textContent = "Đã copy";
+							btn.classList.add("is-done");
+						} catch (error) {
+							btn.textContent = "Lỗi copy";
+						}
+						setTimeout(function () {
+							btn.textContent = "Copy";
+							btn.classList.remove("is-done");
+						}, 1500);
+					});
+				});
 			})();
 		</script>
 	</body>

@@ -766,7 +766,7 @@ function updateEpisodesListForServer(serverIndex) {
             const stateClass = `${isCurrent ? 'is-current' : ''} ${watched ? 'is-watched' : ''}`.trim();
 
             return `
-                <button type="button" onclick="playEpisode('${slug}', '${embed || m3u8}')"
+                <button type="button" onclick="playEpisode('${slug}', '${embed || m3u8}', true)"
                         class="md-episode-btn ${stateClass}">
                     <span class="truncate">${name}</span>
                     ${watched ? '<i class="fas fa-check-circle text-xs shrink-0"></i>' : ''}
@@ -889,7 +889,8 @@ function goToEpisodePage(page) {
 }
 
 // Play episode
-function playEpisode(episodeSlug, videoUrl) {
+// scrollToTop: chỉ bật khi người dùng chọn tập thủ công, không bật khi tự phát lúc tải trang
+function playEpisode(episodeSlug, videoUrl, scrollToTop = false) {
     const iframeElement = document.getElementById('videoPlayer');
     
     if (!iframeElement) {
@@ -940,7 +941,11 @@ function playEpisode(episodeSlug, videoUrl) {
         
         // Update episodes list to show watched status
         updateEpisodesList();
-        
+
+        if (scrollToTop) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         // Mark as watched after 5 seconds (simulating watching)
         setTimeout(() => {
             markEpisodeAsWatched(currentMovie.slug, currentEpisodeIndex);
@@ -1159,7 +1164,7 @@ function playPreviousEpisode() {
     // Check if there's a previous episode
     if (currentIndex > 0) {
         const previousEpisode = items[currentIndex - 1];
-        playEpisode(previousEpisode.slug, previousEpisode.embed || previousEpisode.link_embed || previousEpisode.m3u8 || previousEpisode.link_m3u8);
+        playEpisode(previousEpisode.slug, previousEpisode.embed || previousEpisode.link_embed || previousEpisode.m3u8 || previousEpisode.link_m3u8, true);
     } else {
         showInfo('Đây là tập đầu tiên.');
     }
@@ -1181,7 +1186,7 @@ function playNextEpisode() {
     if (!currentEpisode) {
         // If no current episode, play the first one
         const firstEpisode = items[0];
-        playEpisode(firstEpisode.slug, firstEpisode.embed || firstEpisode.link_embed || firstEpisode.m3u8 || firstEpisode.link_m3u8);
+        playEpisode(firstEpisode.slug, firstEpisode.embed || firstEpisode.link_embed || firstEpisode.m3u8 || firstEpisode.link_m3u8, true);
         return;
     }
     
@@ -1190,7 +1195,7 @@ function playNextEpisode() {
     // Check if there's a next episode
     if (currentIndex < items.length - 1) {
         const nextEpisode = items[currentIndex + 1];
-        playEpisode(nextEpisode.slug, nextEpisode.embed || nextEpisode.link_embed || nextEpisode.m3u8 || nextEpisode.link_m3u8);
+        playEpisode(nextEpisode.slug, nextEpisode.embed || nextEpisode.link_embed || nextEpisode.m3u8 || nextEpisode.link_m3u8, true);
     } else {
         showInfo('Đây là tập cuối cùng.');
     }
